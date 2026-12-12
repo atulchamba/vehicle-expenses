@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vehicle Expenses</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vehicle Expenses">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="api.js"></script>
+<meta name="theme-color" content="#0f3d5e">
+<meta name="app-version" content="2026-12-08 pwa">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#fff; --line:#e3e7ee; --line2:#cfd6e0; --text:#0f1b2d; --muted:#667085;
+  --primary:#0f3d5e; --primary-d:#0a2e47; --primary-l:#e7f0f6;
+  --ok:#15803d; --ok-l:#e3f4ea; --warn:#b45309; --warn-l:#fdf0d9; --bad:#c2362b; --bad-l:#fbe6e3;
+  --r:14px; --sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* app bar */
+.appbar{background:linear-gradient(135deg,#0f3d5e,#0a2e47);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.logo .i{width:24px;height:24px}
+.logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.appbar h1{font-size:17px;margin:0;font-weight:700}
+.appbar p{margin:1px 0 0;font-size:12.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bell{position:relative;width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.bell b{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#f5b21b;color:#3b2a00;font-size:11.5px;display:none;place-items:center;padding:0 5px}
+
+.fatal{display:none;background:#fbe6e3;color:#7a1c14;padding:12px 16px;font-size:14px;line-height:1.4;border-bottom:1px solid #f2b8b2;word-break:break-word}
+main{max-width:560px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.title{margin:2px 2px 14px}
+.title h2{font-size:22px;line-height:1.2;margin:0;font-weight:700}
+.title p{margin:3px 0 0;color:var(--muted);font-size:14px}
+
+/* cards & forms */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.card h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 2px;font-weight:700}
+label{display:block;font-size:13px;font-weight:600;color:#344054;margin:13px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;height:46px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--text)}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+textarea{height:auto;min-height:80px;padding:11px 12px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#98a2b3}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,61,94,.15)}
+input.auto{background:#fff8e1;border-color:#e8b84a}
+input.scan{background:#eaf4ff;border-color:#7fb0e0}
+.scanst{margin-top:12px;font-size:14px;line-height:1.5}
+.scanst .err{color:var(--bad)}
+.scanst b{font-variant-numeric:tabular-nums}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(15,61,94,.35);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pre,.suf{position:relative}
+.pre span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600}
+.pre input{padding-left:28px}
+.suf span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
+.suf input{padding-right:38px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border:0;border-radius:12px;background:var(--primary);color:#fff;font:600 16px var(--font);cursor:pointer;box-shadow:0 1px 2px rgba(15,61,94,.3)}
+.btn:active{background:var(--primary-d)}
+a.btn{text-decoration:none}
+.btn:disabled{opacity:.6}
+.btn.alt{background:#fff;color:var(--primary);border:1px solid var(--line2);box-shadow:none}
+.btn.sm{height:44px;font-size:14.5px}
+.check{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--text);margin:16px 0 0}
+.check input{width:20px;height:20px;padding:0;flex:none;accent-color:var(--primary)}
+.chipbtn{border:1px solid var(--line2);background:#fff;color:var(--primary);border-radius:999px;padding:7px 13px;font:600 13px var(--font);cursor:pointer}
+.tmap{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;background:#e6eaf0;margin-top:10px}
+#pk{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);flex-direction:column}
+.pk-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--primary);color:#fff}
+.pk-top b{font-size:16px}.pk-top .tbtn{color:#fff;padding:4px 0}
+.pk-search{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.pk-search input{height:44px}.pk-search .btn{width:auto;padding:0 18px;height:44px}
+.pk-wrap{position:relative;flex:1;min-height:200px;background:#e6eaf0}
+#pkMap{position:absolute;inset:0}
+.pk-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.pk-pin .i{width:42px;height:42px;fill:#fff;stroke:var(--bad);stroke-width:2.2}
+.pk-bottom{padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.pk-bottom .sub{min-height:38px;color:#344054;font-size:14px;margin-bottom:10px}
+.pk-bottom .pick{margin-top:0}
+.tle{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tlt{width:74px;flex:none;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;padding-top:1px}
+.tlb{flex:1;min-width:0;font-size:14px}.tlb .i{width:15px;height:15px;vertical-align:-2px;color:var(--primary)}
+.tlb .sub a{color:var(--primary);font-weight:600;text-decoration:none}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv span{color:var(--muted)}.kv b{text-align:right;font-variant-numeric:tabular-nums}.kv small{font-weight:400;color:var(--muted)}
+details summary{cursor:pointer;color:var(--primary);font-weight:600;font-size:14px;padding:8px 0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tbtn{background:none;border:0;color:var(--primary);font:600 13.5px var(--font);padding:8px 0;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.tbtn.bad{color:var(--bad)}
+.ibtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.ibtn.bad{color:var(--bad)}
+.actionbar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));padding:12px 0 2px;background:linear-gradient(to top,var(--bg) 70%,rgba(243,245,248,0))}
+.note{background:var(--warn-l);color:#6b3a05;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.empty{text-align:center;color:var(--muted);padding:34px 16px}
+.empty .ring{width:56px;height:56px;border-radius:18px;background:var(--primary-l);color:var(--primary);display:grid;place-items:center;margin:0 auto 12px}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:3px}
+.sub{color:var(--muted);font-size:13px}
+
+/* location */
+.locst{margin-top:10px;font-size:13.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.locst .err{color:var(--bad)}
+.locst a{color:var(--primary);font-weight:600;text-decoration:none}
+
+/* photos */
+.previews{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.previews div{position:relative}
+.previews img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.previews button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--text);color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0}
+
+/* history */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.filters select{height:42px;font-size:14.5px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}
+.mh b{font-size:13.5px;color:#344054}.mh span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ex{display:flex;gap:12px}
+.ct{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--cl);color:var(--c)}
+.exb{flex:1;min-width:0}
+.ex1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ex1 b{font-weight:600}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#eef1f5;color:#475467;white-space:nowrap}
+.chip.ok{background:var(--ok-l);color:var(--ok)}.chip.warn{background:var(--warn-l);color:var(--warn)}.chip.bad{background:var(--bad-l);color:var(--bad)}
+.loc{display:flex;align-items:flex-start;gap:6px;margin-top:8px;font-size:13px;color:#475467}
+.loc .i{width:15px;height:15px;margin-top:2px;color:var(--muted)}
+.loc a{color:var(--primary);font-weight:600;text-decoration:none;white-space:nowrap}
+.notes{margin-top:8px;font-size:14px;color:#344054}
+.exf{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.mini{width:48px;height:48px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:#e9edf2;cursor:pointer}
+.mini img,.vthumb img,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* summary */
+.seg{display:flex;background:#e6eaf0;border-radius:11px;padding:3px;margin:10px 0 4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 0;font:600 13.5px var(--font);color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--primary);box-shadow:var(--sh)}
+.kpis{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin:14px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}
+.kpi.main{background:linear-gradient(135deg,#0f3d5e,#0a2e47);color:#fff;border:0}
+.kpi small{display:block;font-size:12.5px;opacity:.8;margin-bottom:4px}
+.kpi strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:700}
+.kpi:not(.main) small{color:var(--muted);opacity:1}
+.br{margin:14px 0}
+.brt{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.brt span{display:flex;align-items:center;gap:8px;font-weight:500}
+.brt em{font-style:normal;color:var(--muted);font-size:12.5px;margin-left:4px}
+.brt b{font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.trk{height:8px;background:#edf0f4;border-radius:99px;overflow:hidden}
+.trk i{display:block;height:100%;border-radius:99px}
+.cols{display:flex;gap:8px;align-items:flex-end;height:170px;margin-top:10px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:6px;min-width:0}
+.col .cb{width:100%;flex:1;display:flex;align-items:flex-end;background:#f1f4f8;border-radius:9px;overflow:hidden}
+.col .cb i{display:block;width:100%;background:#7fa3bd;border-radius:9px 9px 0 0;min-height:2px}
+.col.cur .cb i{background:var(--primary)}
+.col span{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.col .cv{font-weight:600;color:#344054}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stats3 div{background:#f5f7fa;border-radius:10px;padding:10px}
+.stats3 small{display:block;color:var(--muted);font-size:11.5px}
+.stats3 b{font-size:15px;font-variant-numeric:tabular-nums}
+
+/* reminders */
+.rem{border-left:4px solid var(--line2)}
+.rem.bad{border-left-color:var(--bad)}.rem.warn{border-left-color:#e8a317}.rem.ok{border-left-color:var(--ok)}
+.rem.done{opacity:.7}
+
+/* vehicles & gallery */
+.vcard{display:flex;gap:14px;align-items:center}
+.vthumb{width:84px;height:84px;flex:none;border:0;border-radius:12px;background:#e6eaf0;color:var(--muted);font:600 12.5px var(--font);overflow:hidden;padding:0;cursor:pointer;display:grid;place-items:center}
+.vname{font-weight:700;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.thumb{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:#e6eaf0;cursor:pointer}
+.thumb .cover{position:absolute;left:6px;bottom:6px;background:#fff;color:var(--primary);font:700 11.5px var(--font);padding:2px 8px;border-radius:99px}
+
+/* nav, toast, viewer */
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-width:0;background:none;border:0;color:var(--muted);font:600 11px var(--font);display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;cursor:pointer}
+nav button .ic{width:44px;height:30px;border-radius:15px;display:grid;place-items:center}
+nav button.on{color:var(--primary)}nav button.on .ic{background:var(--primary-l)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#101828;color:#fff;padding:11px 16px;border-radius:12px;display:none;z-index:9;max-width:90%;text-align:center;font-size:14px;box-shadow:0 6px 20px rgba(16,24,40,.3)}
+#toast.err{background:var(--bad)}
+#lb{display:none;position:fixed;inset:0;background:rgba(10,18,28,.95);z-index:20;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
+#lb img{max-width:100%;max-height:66vh;border-radius:10px;background:#000}
+#lbCap{color:#fff;font-size:14px;text-align:center}
+#lbAct{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lbtn{border:0;border-radius:10px;padding:11px 18px;font:600 15px var(--font);background:#fff;color:var(--primary);cursor:pointer}
+.lbtn.bad{background:var(--bad);color:#fff}
+.lbtn.plain{background:rgba(255,255,255,.15);color:#fff}
+@media (prefers-reduced-motion:no-preference){.view.on{animation:in .18s ease-out}@keyframes in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<script>
+/* Runs first: shows any error on screen and keeps the bottom tabs working even if the main script fails. */
+(function () {
+  window.showFatal = function (msg) {
+    var b = document.getElementById('fatal'); if (!b) return;
+    b.style.display = 'block'; b.textContent = msg;
+  };
+  function lineText(e) {
+    try {
+      var out = [], sc = document.scripts, i, L;
+      for (i = 0; i < sc.length; i++) {
+        if (sc[i].src) continue;
+        L = sc[i].text.split('\n');
+        if (e.lineno && L[e.lineno - 1] !== undefined) out.push('[script ' + i + '] ' + L[e.lineno - 1].slice(0, 200));
+      }
+      return out.length ? ' | Text on that line: ' + out.join(' || ') : '';
+    } catch (x) { return ''; }
+  }
+  window.addEventListener('error', function (e) {
+    window.showFatal('Something went wrong: ' + (e.message || 'unknown error') + (e.lineno ? ' (line ' + e.lineno + ')' : '') + lineText(e));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    window.showFatal('Something went wrong: ' + ((e.reason && e.reason.message) || e.reason));
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-go]') : null; if (!t) return;
+    var name = t.getAttribute('data-go');
+    try { if (typeof window.go === 'function') return window.go(name); } catch (err) { /* use the simple fallback below */ }
+    var views = document.querySelectorAll('.view'), i;
+    for (i = 0; i < views.length; i++) views[i].classList.toggle('on', views[i].id === 'v-' + name);
+    var tabs = document.querySelectorAll('nav button');
+    for (i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-go') === (name === 'gal' ? 'veh' : name));
+  });
+})();
+</script>
+<noscript><div class="fatal" style="display:block">JavaScript is turned off in this browser, so the app cannot work.</div></noscript>
+<header class="appbar">
+  <div class="brand">
+    <div class="logo" id="logo"></div>
+    <div><h1>Vehicle Expenses</h1><p id="sub">Fuel, service and documents in one place</p></div>
+  </div>
+  <button id="badge" class="bell" type="button" aria-label="Reminders"><span id="bellIc"></span><b id="badgeN"></b></button>
+</header>
+<div id="fatal" class="fatal" role="alert"></div>
+
+<main>
+  <!-- ADD -->
+  <section id="v-add" class="view on">
+    <div class="title"><h2>New expense</h2><p>Record fuel, service or any other vehicle cost.</p></div>
+    <div id="noVeh" class="note" style="display:none">Add your first vehicle to begin. <button class="tbtn" type="button" data-go="veh">Add a vehicle</button></div>
+
+    <div class="card">
+      <h3>Quick fill from a photo</h3>
+      <div class="hint" style="margin-top:6px"><b>Pump display.</b> Take a close-up of the fuel pump display (fill the frame, avoid glare). The numbers are read for you and the photo is saved with the expense. Check them against the pump, then add the odometer.</div>
+      <div class="pick">
+        <button type="button" class="btn sm" id="sCam">Scan pump display</button>
+        <button type="button" class="btn alt sm" id="sPick">Choose photo</button>
+      </div>
+      <input type="file" id="sCamIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="sPickIn" accept="image/*" hidden>
+      <div class="scanst" id="sSt" aria-live="polite"></div>
+      <div class="hint" style="margin-top:18px"><b>Receipt or bill</b> (fuel slip, toll, workshop, PUC, insurance and more). Photograph the whole receipt flat and in good light. The category, amount, date, shop and bill number are read for you, and the photo is saved with the expense.</div>
+      <div class="pick">
+        <button type="button" class="btn sm" id="rCam">Scan receipt</button>
+        <button type="button" class="btn alt sm" id="rPick">Choose photo</button>
+      </div>
+      <input type="file" id="rCamIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="rPickIn" accept="image/*" hidden>
+      <div class="scanst" id="rSt" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h3>Vehicle &amp; time</h3>
+      <label for="fVeh">Vehicle</label><select id="fVeh"></select>
+      <div class="row">
+        <div><label for="fDate">Date</label><input type="date" id="fDate"></div>
+        <div><label for="fTime">Time</label><input type="time" id="fTime"></div>
+      </div>
+      <label class="check" id="tripTick" style="display:none"><input type="checkbox" id="fTrip" checked> <span id="fTripName"></span></label>
+    </div>
+
+    <div class="card">
+      <h3>Expense details</h3>
+      <label for="fCat">Category</label><select id="fCat"></select>
+      <div class="row">
+        <div><label for="fAmt">Amount</label><div class="pre"><span>₹</span><input type="number" id="fAmt" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div></div>
+        <div><label for="fOdo">Odometer</label><div class="suf"><input type="number" id="fOdo" inputmode="numeric" min="0" placeholder="0"><span>km</span></div></div>
+      </div>
+      <div id="litreBox">
+        <div class="row">
+          <div><label for="fLit">Quantity</label><div class="suf"><input type="number" id="fLit" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span>L</span></div></div>
+          <div><label for="fRate">Price per litre</label><div class="pre"><span>₹</span><input type="number" id="fRate" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div></div>
+        </div>
+        <div class="hint">Enter any two of amount, quantity and price. The third is filled in for you.</div>
+      </div>
+    </div>
+
+    <div class="card" id="dueBox" style="display:none">
+      <h3>Next due</h3>
+      <label for="fDue">Next due date</label>
+      <input type="date" id="fDue">
+      <div class="chips" style="margin-top:10px">
+        <button type="button" class="chipbtn" data-addm="3">+3 months</button>
+        <button type="button" class="chipbtn" data-addm="6">+6 months</button>
+        <button type="button" class="chipbtn" data-addm="12">+1 year</button>
+      </div>
+      <label class="check"><input type="checkbox" id="fCal" checked> Add a reminder to Google Calendar</label>
+      <div class="hint">Also saved under Reminders in this app. You get a pop-up a week before and a day before. Leave the date empty to skip the reminder.</div>
+    </div>
+
+    <div class="card">
+      <h3>Payment</h3>
+      <label for="fPay">Paid by</label>
+      <select id="fPay">
+        <option>Cash</option><option>UPI</option><option>Card</option><option>FASTag</option><option>Net banking</option><option>Other</option>
+      </select>
+      <div id="payBox" style="display:none">
+        <div class="hint" style="margin-top:10px">Scan the success screen from your payment app, or type the details below.</div>
+        <div class="pick">
+          <button type="button" class="btn sm" id="pPick">Choose screenshot</button>
+          <button type="button" class="btn alt sm" id="pCam">Take photo</button>
+        </div>
+        <input type="file" id="pCamIn" accept="image/*" capture="environment" hidden>
+        <input type="file" id="pPickIn" accept="image/*" hidden>
+        <div class="scanst" id="pSt" aria-live="polite"></div>
+        <label for="fPayApp">Payment app</label>
+        <select id="fPayApp"><option value="">Not sure</option><option>PhonePe</option><option>Google Pay</option><option>Paytm</option><option>BHIM</option><option>Amazon Pay</option><option>Bank app</option><option>Other</option></select>
+        <label for="fPayRef">Transaction / UTR reference</label>
+        <input id="fPayRef" placeholder="12-digit UPI reference" maxlength="40" autocomplete="off">
+        <label for="fPayTo">Paid to</label>
+        <input id="fPayTo" placeholder="Shop, person or UPI ID" maxlength="120">
+        <label for="fPayAt">Payment date and time</label>
+        <input type="datetime-local" id="fPayAt">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Location</h3>
+      <label for="fPlace">Place</label>
+      <input id="fPlace" placeholder="e.g. HP Petrol Pump, Chamba" maxlength="200">
+      <div class="pick" style="grid-template-columns:1fr"><button type="button" class="btn alt sm" id="locBtn">Use current location</button></div>
+      <div class="locst" id="locSt"></div>
+      <div class="hint">Filled in automatically when location is on. If it is off, tap the button to allow it.</div>
+    </div>
+
+    <div class="card">
+      <h3>Notes &amp; photos</h3>
+      <div class="row">
+        <div><label for="fVendor">Shop / vendor</label><input id="fVendor" placeholder="e.g. HP Petrol Pump" maxlength="120"></div>
+        <div><label for="fBill">Bill / invoice no.</label><input id="fBill" maxlength="40" autocomplete="off"></div>
+      </div>
+      <label for="fNotes">Notes</label>
+      <textarea id="fNotes" placeholder="Workshop name, bill number, what was done"></textarea>
+      <label>Supporting photos</label>
+      <div class="pick" style="margin-top:0">
+        <button type="button" class="btn alt sm" id="fCam">Take photo</button>
+        <button type="button" class="btn alt sm" id="fPick">Choose photo</button>
+      </div>
+      <input type="file" id="fCamIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fPickIn" accept="image/*" multiple hidden>
+      <div class="previews" id="fPrev"></div>
+      <div class="hint">Up to 6 photos: bill, receipt or odometer. They are resized and saved in your Drive.</div>
+    </div>
+
+    <div class="actionbar"><button class="btn" id="saveBtn" type="button">Save expense</button></div>
+  </section>
+
+  <!-- TRIPS -->
+  <section id="v-trips" class="view">
+    <div class="title"><h2>Trips</h2><p>Start a trip, add expenses along the way, end it to see what it cost.</p></div>
+    <div id="tOpen"></div>
+    <div class="card" id="tStartCard">
+      <h3>Start a trip</h3>
+      <label for="tVeh">Vehicle</label><select id="tVeh"></select>
+      <div class="note" id="tBlock" style="display:none;margin:10px 0 0"></div>
+      <div class="row">
+        <div><label for="tDate">Date</label><input type="date" id="tDate"></div>
+        <div><label for="tTime">Time</label><input type="time" id="tTime"></div>
+      </div>
+      <div class="row">
+        <div><label for="tOdo">Start odometer</label><div class="suf"><input type="number" id="tOdo" inputmode="numeric" min="0" placeholder="0"><span>km</span></div></div>
+        <div><label for="tKind">Trip type</label><select id="tKind"><option>Official</option><option>Personal</option></select></div>
+      </div>
+      <div class="hint" id="tOdoHint"></div>
+      <label for="tPurpose">Purpose (optional)</label><input id="tPurpose" placeholder="e.g. School visit, family trip" maxlength="80">
+      <label for="tFrom">From</label><input id="tFrom" placeholder="Starting place" maxlength="200">
+      <div class="pick" style="grid-template-columns:1fr"><button type="button" class="btn alt sm" id="tFromBtn">Use current location</button></div>
+      <div class="locst" id="tFromSt"></div>
+      <div class="pick" style="grid-template-columns:1fr;margin-top:8px"><button type="button" class="btn alt sm" id="tFromMap">Choose on map</button></div>
+      <button class="btn" id="tStartBtn" type="button" style="margin-top:16px">Start trip</button>
+    </div>
+    <div id="tList"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="v-hist" class="view">
+    <div class="title"><h2>History</h2><p>All recorded expenses, newest first.</p></div>
+    <div class="filters"><select id="hVeh" aria-label="Vehicle"></select><select id="hCat" aria-label="Category"></select></div>
+    <div id="hList"></div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="v-dash" class="view">
+    <div class="title"><h2>Summary</h2><p>Where your money is going.</p></div>
+    <select id="dVeh" aria-label="Vehicle"></select>
+    <div class="seg" id="dSeg" role="tablist">
+      <button type="button" data-per="month" class="on">This month</button>
+      <button type="button" data-per="year">This year</button>
+      <button type="button" data-per="all">All time</button>
+    </div>
+    <div id="dBody"></div>
+  </section>
+
+  <!-- REMINDERS -->
+  <section id="v-rem" class="view">
+    <div class="title"><h2>Reminders</h2><p>Insurance, PUC, service and other due dates.</p></div>
+    <div id="rList"></div>
+    <div class="card">
+      <h3>New reminder</h3>
+      <label for="rVeh">Vehicle</label><select id="rVeh"></select>
+      <div class="row">
+        <div><label for="rType">What is due</label><select id="rType"></select></div>
+        <div><label for="rDue">Due date</label><input type="date" id="rDue"></div>
+      </div>
+      <label for="rNotes">Notes</label><input id="rNotes" placeholder="Policy number, service centre">
+      <label class="check"><input type="checkbox" id="rCal" checked> Add to Google Calendar</label>
+      <button class="btn" id="rBtn" type="button" style="margin-top:16px">Save reminder</button>
+    </div>
+  </section>
+
+  <!-- VEHICLES -->
+  <section id="v-veh" class="view">
+    <div class="title"><h2>Vehicles</h2><p>Your vehicles and their photo galleries.</p></div>
+    <div id="vList"></div>
+    <div class="card">
+      <h3>New vehicle</h3>
+      <label for="nName">Name</label><input id="nName" placeholder="e.g. Swift, Activa">
+      <div class="row">
+        <div><label for="nReg">Registration no.</label><input id="nReg" placeholder="HP 73 A 0000"></div>
+        <div><label for="nFuel">Fuel type</label><select id="nFuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option></select></div>
+      </div>
+      <label>Vehicle photo (optional)</label>
+      <div class="pick" style="margin-top:0">
+        <button type="button" class="btn alt sm" id="nCam">Take photo</button>
+        <button type="button" class="btn alt sm" id="nPick">Choose photo</button>
+      </div>
+      <input type="file" id="nCamIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="nPickIn" accept="image/*" hidden>
+      <div class="previews" id="nPrev"></div>
+      <button class="btn" id="nBtn" type="button" style="margin-top:16px">Add vehicle</button>
+    </div>
+  </section>
+
+  <!-- VEHICLE GALLERY -->
+  <section id="v-gal" class="view">
+    <button class="tbtn" id="gBack" type="button">‹ Back to vehicles</button>
+    <div class="title"><h2 id="gTitle">Photos</h2><p>Add photos any time. Tap a photo to view or manage it.</p></div>
+    <div class="grid" id="gGrid"></div>
+    <div class="card">
+      <h3>Add photos</h3>
+      <div class="pick">
+        <button type="button" class="btn alt sm" id="gCam">Take photo</button>
+        <button type="button" class="btn alt sm" id="gPick">Choose photo</button>
+      </div>
+      <input type="file" id="gCamIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="gPickIn" accept="image/*" multiple hidden>
+      <div class="previews" id="gPrev"></div>
+      <label for="gCap">Caption (optional)</label>
+      <input id="gCap" placeholder="e.g. After service, scratch on left door">
+      <button class="btn" id="gUp" type="button" style="display:none;margin-top:16px">Upload photos</button>
+    </div>
+  </section>
+<div class="hint" id="ver" style="text-align:center;margin:20px 0 0">App version 2026-12-08 pwa</div>
+</main>
+
+<input type="file" id="trackIn" accept=".gpx,.kml,.xml,application/gpx+xml,application/vnd.google-earth.kml+xml,text/xml,application/xml" hidden>
+<div id="pk" role="dialog" aria-modal="true" aria-label="Choose a place on the map">
+  <div class="pk-top"><b id="pkTitle">Choose a place</b><button type="button" class="tbtn" id="pkClose">Close</button></div>
+  <div class="pk-search"><input id="pkQ" placeholder="Search for a place" aria-label="Search for a place" autocomplete="off"><button type="button" class="btn sm" id="pkGo">Search</button></div>
+  <div class="pk-wrap"><div id="pkMap"></div><div class="pk-pin" aria-hidden="true"><i data-ico="pin"></i></div></div>
+  <div class="pk-bottom">
+    <div class="sub" id="pkAddr">Move the map so the pin is on the place, or tap the map.</div>
+    <div class="pick"><button type="button" class="btn alt sm" id="pkMe">My location</button><button type="button" class="btn sm" id="pkOk">Use this place</button></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<nav aria-label="Sections">
+  <button data-go="add" class="on"><span class="ic" data-ic="plus"></span>Add</button>
+  <button data-go="trips"><span class="ic" data-ic="navi"></span>Trips</button>
+  <button data-go="hist"><span class="ic" data-ic="list"></span>History</button>
+  <button data-go="dash"><span class="ic" data-ic="chart"></span>Summary</button>
+  <button data-go="rem"><span class="ic" data-ic="bell"></span>Reminders</button>
+  <button data-go="veh"><span class="ic" data-ic="car"></span>Vehicles</button>
+</nav>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <img id="lbImg" alt="">
+  <div id="lbCap"></div>
+  <div id="lbAct"></div>
+  <button type="button" class="lbtn plain" id="lbClose">Close</button>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');
+const inr = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+const compact = n => n >= 100000 ? (n / 100000).toFixed(1).replace('.0', '') + 'L' : n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(Math.round(n));
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const call = (fn, ...a) => new Promise((ok, err) => google.script.run.withSuccessHandler(ok).withFailureHandler(err)[fn](...a));
+const errText = e => (e && e.message ? e.message : String(e)).replace(/^Error:\s*/, '');
+const fmtDate = s => { const [y, m, d] = String(s).split('-'); return d ? ('' + (d) + '-' + (m) + '-' + (y)) : s; };
+const mapUrl = (la, ln) => ('' + 'https://www.google.com/maps?q=' + (la) + ',' + (ln));
+const MAX_PHOTOS = 6;
+
+/* icons (Feather-style paths) */
+const P = {
+  plus: [["circle",{"cx":"12","cy":"12","r":"10"}],["line",{"x1":"12","y1":"8","x2":"12","y2":"16"}],["line",{"x1":"8","y1":"12","x2":"16","y2":"12"}]],
+  list: [["line",{"x1":"8","y1":"6","x2":"21","y2":"6"}],["line",{"x1":"8","y1":"12","x2":"21","y2":"12"}],["line",{"x1":"8","y1":"18","x2":"21","y2":"18"}],["line",{"x1":"3","y1":"6","x2":"3.01","y2":"6"}],["line",{"x1":"3","y1":"12","x2":"3.01","y2":"12"}],["line",{"x1":"3","y1":"18","x2":"3.01","y2":"18"}]],
+  chart: [["line",{"x1":"18","y1":"20","x2":"18","y2":"10"}],["line",{"x1":"12","y1":"20","x2":"12","y2":"4"}],["line",{"x1":"6","y1":"20","x2":"6","y2":"14"}]],
+  bell: [["path",{"d":"M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"}],["path",{"d":"M13.73 21a2 2 0 0 1-3.46 0"}]],
+  car: [["path",{"d":"M5 17h14M3 13l2-6h14l2 6v4H3z"}],["circle",{"cx":"7.5","cy":"17","r":"1.5"}],["circle",{"cx":"16.5","cy":"17","r":"1.5"}]],
+  pin: [["path",{"d":"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"}],["circle",{"cx":"12","cy":"10","r":"3"}]],
+  camera: [["path",{"d":"M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"}],["circle",{"cx":"12","cy":"13","r":"4"}]],
+  image: [["rect",{"x":"3","y":"3","width":"18","height":"18","rx":"2"}],["circle",{"cx":"8.5","cy":"8.5","r":"1.5"}],["polyline",{"points":"21 15 16 10 5 21"}]],
+  trash: [["polyline",{"points":"3 6 5 6 21 6"}],["path",{"d":"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"}],["path",{"d":"M10 11v6M14 11v6"}],["path",{"d":"M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"}]],
+  check: [["polyline",{"points":"20 6 9 17 4 12"}]],
+  back: [["polyline",{"points":"15 18 9 12 15 6"}]],
+  crosshair: [["circle",{"cx":"12","cy":"12","r":"10"}],["line",{"x1":"22","y1":"12","x2":"18","y2":"12"}],["line",{"x1":"6","y1":"12","x2":"2","y2":"12"}],["line",{"x1":"12","y1":"6","x2":"12","y2":"2"}],["line",{"x1":"12","y1":"22","x2":"12","y2":"18"}]],
+  droplet: [["path",{"d":"M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"}]],
+  tool: [["path",{"d":"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"}]],
+  shield: [["path",{"d":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"}]],
+  wind: [["path",{"d":"M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"}]],
+  card: [["rect",{"x":"1","y":"4","width":"22","height":"16","rx":"2"}],["line",{"x1":"1","y1":"10","x2":"23","y2":"10"}]],
+  disc: [["circle",{"cx":"12","cy":"12","r":"10"}],["circle",{"cx":"12","cy":"12","r":"3"}]],
+  box: [["path",{"d":"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"}],["polyline",{"points":"3.27 6.96 12 12.01 20.73 6.96"}],["line",{"x1":"12","y1":"22.08","x2":"12","y2":"12"}]],
+  file: [["path",{"d":"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"}],["polyline",{"points":"14 2 14 8 20 8"}],["line",{"x1":"16","y1":"13","x2":"8","y2":"13"}],["line",{"x1":"16","y1":"17","x2":"8","y2":"17"}]],
+  tag: [["path",{"d":"M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"}],["line",{"x1":"7","y1":"7","x2":"7.01","y2":"7"}]],
+  navi: [["polygon",{"points":"3 11 22 2 13 21 11 13 3 11"}]]
+};
+const ico = n => '\x3Ci data-ico="' + n + '">\x3C/i>';
+const SVGNS = 'http://www.w3.org/2000/svg';
+function makeSvg(name) {
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'i'); svg.setAttribute('aria-hidden', 'true');
+  (P[name] || []).forEach(sh => {
+    const el = document.createElementNS(SVGNS, sh[0]);
+    Object.keys(sh[1]).forEach(k => el.setAttribute(k, sh[1][k]));
+    svg.appendChild(el);
+  });
+  return svg;
+}
+function paintIcons(root) {
+  root.querySelectorAll('i[data-ico]').forEach(ph => ph.replaceWith(makeSvg(ph.getAttribute('data-ico'))));
+}
+if (window.MutationObserver) new MutationObserver(() => paintIcons(document.body)).observe(document.body, { childList: true, subtree: true });
+const CAT = {
+  Fuel: ['#0e7490', '#e0f2f6', 'droplet'], Service: ['#2563eb', '#e4ecfd', 'tool'], Repair: ['#c2362b', '#fbe6e3', 'tool'],
+  Insurance: ['#7c3aed', '#efe7fd', 'shield'], PUC: ['#15803d', '#e3f4ea', 'wind'], Toll: ['#b45309', '#fdf0d9', 'card'],
+  Parking: ['#475569', '#e9edf2', 'pin'], Tyres: ['#334155', '#e5e9ef', 'disc'], Accessories: ['#be185d', '#fce7f1', 'box'],
+  Challan: ['#9a3412', '#fdebe0', 'file'], Other: ['#64748b', '#eaeef3', 'tag']
+};
+const catOf = c => CAT[c] || CAT.Other;
+const emptyBox = (ic, t, s) => ('' + '\x3Cdiv class="empty">\x3Cdiv class="ring">' + (ico(ic)) + '\x3C/div>\x3Cb>' + (esc(t)) + '\x3C/b>' + (esc(s)) + '\x3C/div>');
+
+/* static icons / button labels */
+try {
+$('logo').innerHTML = ico('car');
+$('bellIc').innerHTML = ico('bell');
+document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = ico(e.dataset.ic));
+const L = {
+  save: ('' + (ico('check')) + ' Save expense'), loc: ('' + (ico('crosshair')) + ' Use current location'),
+  cam: ('' + (ico('camera')) + ' Take photo'), pick: ('' + (ico('image')) + ' Choose photo'),
+  rem: ('' + (ico('bell')) + ' Save reminder'), veh: ('' + (ico('plus')) + ' Add vehicle'), up: ('' + (ico('check')) + ' Upload photos'), back: ('' + (ico('back')) + ' Back to vehicles')
+};
+$('saveBtn').innerHTML = L.save; $('locBtn').innerHTML = L.loc; $('rBtn').innerHTML = L.rem; $('nBtn').innerHTML = L.veh;
+$('gUp').innerHTML = L.up; $('gBack').innerHTML = L.back;
+['fCam', 'nCam', 'gCam'].forEach(i => $(i).innerHTML = L.cam);
+['fPick', 'nPick', 'gPick'].forEach(i => $(i).innerHTML = L.pick);
+} catch (e) { /* the HTML already has plain text labels */ }
+try { $('rCam').innerHTML = ico('camera') + ' Scan receipt'; $('rPick').innerHTML = ico('image') + ' Choose photo'; $('tFromBtn').innerHTML = ico('crosshair') + ' Use current location'; $('tFromMap').innerHTML = ico('pin') + ' Choose on map'; $('pkMe').innerHTML = ico('crosshair') + ' My location'; $('tStartBtn').innerHTML = ico('navi') + ' Start trip'; $('sCam').innerHTML = ico('camera') + ' Scan pump display'; $('sPick').innerHTML = ico('image') + ' Choose photo'; } catch (e) { /* plain text labels remain */ }
+try { paintIcons(document.body); } catch (e) { /* icons are decoration only */ }
+
+/* ---------- state, navigation, toast ---------- */
+let D = { vehicles: [], expenses: [], reminders: [], gallery: [], trips: [], checkpoints: [], mapsReady: false, categories: [], reminderTypes: [] };
+let photos = [], busy = false, dPer = 'month', payAtAuto = true;
+function setData(d) {
+  if (!d || typeof d !== 'object') throw new Error('The server sent back no data. In Apps Script use Deploy > Manage deployments > New version, then reload.');
+  D = Object.assign({ vehicles: [], expenses: [], reminders: [], gallery: [], trips: [], checkpoints: [], mapsReady: false, categories: [], reminderTypes: [] }, d);
+}
+function safe(fn) { try { fn(); } catch (e) { if (window.showFatal) window.showFatal('Something went wrong in ' + fn.name + ': ' + errText(e)); } }
+
+function toast(msg, isErr) {
+  const t = $('toast'); t.textContent = msg; t.className = isErr ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', isErr ? 4500 : 2200);
+}
+function go(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+  const tab = name === 'gal' ? 'veh' : name;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
+  if (name === 'add') { if (!dtTouched) setNow(); autoLocate(); }
+  if (name === 'trips') { renderTrips(); autoTripLocate(); }
+  window.scrollTo(0, 0);
+}
+
+async function mutate(fn, args, okMsg, btn) {
+  if (busy) return false;
+  busy = true; const orig = btn ? btn.innerHTML : ''; if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  try { setData(await call(fn, ...args)); renderAll(); if (D.notice) toast(D.notice, true); else if (okMsg) toast(okMsg); return true; }
+  catch (e) { toast(errText(e), true); return false; }
+  finally { busy = false; if (btn) { btn.disabled = false; btn.innerHTML = orig; } }
+}
+
+/* ---------- select options ---------- */
+function vehOptions(sel, withAll) {
+  const keep = sel.value;
+  sel.innerHTML = (withAll ? '\x3Coption value="">All vehicles\x3C/option>' : '') +
+    D.vehicles.map(v => ('' + '\x3Coption value="' + (esc(v.id)) + '">' + (esc(v.name)) + (v.reg ? ' (' + esc(v.reg) + ')' : '') + '\x3C/option>')).join('');
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  else if (!withAll) { try { const l = localStorage.getItem('lastVeh'); if (l && [...sel.options].some(o => o.value === l)) sel.value = l; } catch (e) {} }
+}
+function catOptions(sel, withAll) {
+  const keep = sel.value;
+  sel.innerHTML = (withAll ? '\x3Coption value="">All categories\x3C/option>' : '') + D.categories.map(c => ('' + '\x3Coption>' + (esc(c)) + '\x3C/option>')).join('');
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+}
+
+/* ---------- Add: date/time defaults ---------- */
+let dtTouched = false;
+function setNow() {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  const s = d.toISOString(); $('fDate').value = s.slice(0, 10); $('fTime').value = s.slice(11, 16); dtTouched = false;
+  syncPayAt();
+}
+['fDate', 'fTime'].forEach(i => $(i).addEventListener('input', () => { dtTouched = true; }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (!dtTouched) setNow(); autoLocate(); } });
+setNow();
+
+/* ---------- Add: amount / quantity / price ---------- */
+const CALC = ['fAmt', 'fLit', 'fRate'];
+let touchedOrder = [];
+const pos = id => { const v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : null; };
+const r2 = x => String(Math.round(x * 100) / 100);
+function onCalcInput(id) {
+  $(id).classList.remove('auto', 'scan');
+  touchedOrder = touchedOrder.filter(x => x !== id);
+  if ($(id).value !== '') touchedOrder.push(id);
+  if (touchedOrder.length > 2) touchedOrder.shift();
+  if (touchedOrder.length < 2) CALC.forEach(c => { if ($(c).classList.contains('auto')) { $(c).value = ''; $(c).classList.remove('auto'); } });
+  recalc();
+}
+function recalc() {
+  if ($('fCat').value !== 'Fuel' || touchedOrder.length < 2) return;
+  const third = CALC.find(c => !touchedOrder.includes(c));
+  const a = pos('fAmt'), l = pos('fLit'), r = pos('fRate');
+  let out = null;
+  if (third === 'fAmt' && l && r) out = l * r;
+  if (third === 'fLit' && a && r) out = a / r;
+  if (third === 'fRate' && a && l) out = a / l;
+  if (out !== null) { $(third).value = r2(out); $(third).classList.remove('scan'); $(third).classList.add('auto'); }
+}
+CALC.forEach(id => $(id).addEventListener('input', () => onCalcInput(id)));
+$('fCat').addEventListener('change', () => { updateLitre(); recalc(); });
+function updateLitre() {
+  $('litreBox').style.display = $('fCat').value === 'Fuel' ? 'block' : 'none';
+  $('dueBox').style.display = DUE_CATS.indexOf($('fCat').value) >= 0 ? 'block' : 'none';
+}
+const DUE_CATS = ['Insurance', 'PUC', 'Service', 'Tyres'];
+function addMonths(iso, n) {
+  const p = String(iso).split('-').map(Number);
+  if (p.length !== 3 || !p[0]) return '';
+  const m = p[1] - 1 + n, last = new Date(p[0], m + 1, 0).getDate();
+  const d = new Date(p[0], m, Math.min(p[2], last));
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-addm]'); if (!b) return;
+  const next = addMonths($('fDate').value, Number(b.dataset.addm));
+  if (next) $('fDue').value = next;
+});
+
+/* ---------- Add: location (automatic when location is on, button when it is off) ---------- */
+let loc = null, placeAuto = false, locBusy = false, locCleared = false;
+const LOC_FRESH_MS = 3 * 60 * 1000;
+function renderLoc(msg, isErr) {
+  $('locBtn').parentNode.style.display = loc ? 'none' : 'grid';
+  let html = '';
+  if (loc) {
+    html = '\x3Cspan class="chip ok">Location captured · ±' + loc.acc + ' m\x3C/span>\x3Ca href="' + mapUrl(loc.lat, loc.lng) + '" target="_blank" rel="noopener">View on map\x3C/a>\x3Cbutton type="button" class="tbtn" id="locRef">Refresh\x3C/button>\x3Cbutton type="button" class="tbtn bad" id="locClr">Clear\x3C/button>';
+  }
+  if (msg) html += '\x3Cspan class="' + (isErr ? 'err' : '') + '">' + esc(msg) + '\x3C/span>';
+  $('locSt').innerHTML = html;
+}
+function geoMsg(err) {
+  if (err && err.code === 1) return 'Location is off for this page. Tap the button to allow it, or type the place instead.';
+  if (err && err.code === 3) return 'Location timed out. Tap the button to try again, or type the place instead.';
+  return 'Your phone could not find its position. Turn on location (GPS), then tap the button, or type the place instead.';
+}
+function getLocation(auto) {
+  if (locBusy) return;
+  if (!navigator.geolocation) { if (!auto) renderLoc('Location is not available here. Type the place instead.', true); return; }
+  locBusy = true; $('locBtn').disabled = true;
+  renderLoc('Getting your location…');
+  navigator.geolocation.getCurrentPosition(async pos => {
+    locBusy = false; $('locBtn').disabled = false;
+    loc = { lat: +pos.coords.latitude.toFixed(6), lng: +pos.coords.longitude.toFixed(6), acc: Math.round(pos.coords.accuracy), t: Date.now() };
+    locCleared = false; renderLoc();
+    if (!$('fPlace').value.trim() || placeAuto) {
+      try {
+        const a = await call('reverseGeocode', loc.lat, loc.lng);
+        if (a && loc && (!$('fPlace').value.trim() || placeAuto)) { $('fPlace').value = a; placeAuto = true; }
+      } catch (e) { /* the place can be typed */ }
+    }
+  }, err => { locBusy = false; $('locBtn').disabled = false; renderLoc(geoMsg(err), true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+}
+/* Fetches the location by itself, but only when the browser already has permission (never pops up a question). */
+async function autoLocate() {
+  if (locBusy || locCleared || !$('v-add').classList.contains('on')) return;
+  if (loc && Date.now() - loc.t < LOC_FRESH_MS) return;
+  if (!navigator.geolocation || !(navigator.permissions && navigator.permissions.query)) return;
+  try {
+    const st = await navigator.permissions.query({ name: 'geolocation' });
+    if (st.state === 'granted') getLocation(true);
+  } catch (e) { /* the button still works */ }
+}
+$('locBtn').addEventListener('click', () => getLocation(false));
+$('fPlace').addEventListener('input', () => { placeAuto = false; });
+$('locSt').addEventListener('click', e => {
+  if (e.target.id === 'locClr') { loc = null; locCleared = true; renderLoc(); }
+  if (e.target.id === 'locRef') getLocation(false);
+});
+
+/* ---------- photos: compress, thumbnails, viewer ---------- */
+function compress(file, maxSide, quality) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const s = Math.min(1, (maxSide || 1600) / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL('image/jpeg', quality || 0.75);
+      res({ mime: 'image/jpeg', data: data.split(',')[1], preview: data });
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+const thumbCache = new Map(), thumbQ = []; let thumbBusy = 0;
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) { io.unobserve(en.target); lazyThumb(en.target, en.target.dataset.fid); }
+}), { rootMargin: '200px' }) : null;
+function hydrate(root) { root.querySelectorAll('img[data-fid]').forEach(img => io ? io.observe(img) : lazyThumb(img, img.dataset.fid)); }
+function lazyThumb(img, id) {
+  const full = img.dataset.full === '1', key = full ? 'f:' + id : id;
+  if (thumbCache.has(key)) { img.src = thumbCache.get(key); return; }
+  thumbQ.push({ img, id, full, key }); pumpThumbs();
+}
+function pumpThumbs() {
+  while (thumbBusy < 3 && thumbQ.length) {
+    const { img, id, full, key } = thumbQ.shift(); thumbBusy++;
+    call(full ? 'getPhoto' : 'getThumb', id).then(u => { thumbCache.set(key, u); img.src = u; })
+      .catch(() => { img.alt = 'Photo unavailable'; })
+      .finally(() => { thumbBusy--; pumpThumbs(); });
+  }
+}
+let lbOpen = false, lbTok = 0;
+function openLightbox(o) {
+  const tok = ++lbTok;
+  $('lbImg').src = thumbCache.get(o.fileId) || ''; $('lbImg').alt = o.title || 'Photo';
+  $('lbCap').textContent = o.title || '';
+  $('lbAct').innerHTML = '';
+  (o.actions || []).forEach(a => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'lbtn' + (a.bad ? ' bad' : ''); b.textContent = a.label; b.onclick = a.fn; $('lbAct').appendChild(b);
+  });
+  $('lb').style.display = 'flex'; lbOpen = true;
+  call('getPhoto', o.fileId).then(u => { if (lbOpen && tok === lbTok) $('lbImg').src = u; }).catch(e => toast(errText(e), true));
+}
+function closeLightbox() { $('lb').style.display = 'none'; $('lbImg').removeAttribute('src'); lbOpen = false; }
+$('lbClose').addEventListener('click', closeLightbox);
+$('lb').addEventListener('click', e => { if (e.target === $('lb')) closeLightbox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && lbOpen) closeLightbox(); });
+
+function wirePicker(prefix, onFiles) {
+  $(prefix + 'Cam').addEventListener('click', () => $(prefix + 'CamIn').click());
+  $(prefix + 'Pick').addEventListener('click', () => $(prefix + 'PickIn').click());
+  [prefix + 'CamIn', prefix + 'PickIn'].forEach(id => $(id).addEventListener('change', async e => {
+    const fs = [...e.target.files]; e.target.value = ''; await onFiles(fs);
+  }));
+}
+const prevHtml = (arr, attr, label) => arr.map((p, i) => ('' + '\x3Cdiv>\x3Cimg src="' + (p.preview) + '" alt="' + (label) + ' ' + (i + 1) + '">\x3Cbutton type="button" ' + (attr) + '="' + (i) + '" aria-label="Remove ' + (label) + ' ' + (i + 1) + '">×\x3C/button>\x3C/div>')).join('');
+
+/* expense photos */
+function renderPreviews() { $('fPrev').innerHTML = prevHtml(photos, 'data-rm', 'Photo'); }
+$('fPrev').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { photos.splice(+b.dataset.rm, 1); renderPreviews(); } });
+wirePicker('f', async fs => {
+  for (const f of fs) {
+    if (photos.length >= MAX_PHOTOS) { toast('Only 6 photos per entry.', true); break; }
+    try { photos.push(await compress(f)); } catch (err) { toast('Could not read that photo. Try a JPG or PNG.', true); }
+  }
+  renderPreviews();
+});
+
+/* ---------- Quick fill: read the pump display from a photo ---------- */
+function setScan(html, busy) {
+  $('sSt').innerHTML = html || '';
+  $('sCam').disabled = !!busy; $('sPick').disabled = !!busy;
+}
+const money2 = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+async function scanPump(file) {
+  if (!file) return;
+  if (!(window.google && google.script && google.script.run)) return setScan('\x3Cspan class="err">This page is not connected to your sheet.\x3C/span>');
+  setScan('Reading the photo…', true);
+  let img;
+  try { img = await compress(file, 2000, 0.82); }
+  catch (e) { return setScan('\x3Cspan class="err">Could not read that photo. Try a JPG or PNG.\x3C/span>'); }
+  try { applyScan(await call('readPumpPhoto', { mime: img.mime, data: img.data }), img, file); }
+  catch (e) { setScan('\x3Cspan class="err">' + esc(errText(e)) + '\x3C/span>'); }
+}
+function applyScan(r, img, file) {
+  if (r.amount == null && r.litres == null && r.rate == null) {
+    return setScan('\x3Cspan class="err">I could not find the amount, litres and rate in that photo. ' + esc(r.note || 'Try again with the whole display in view and no glare.') + '\x3C/span>');
+  }
+  $('fCat').value = 'Fuel'; updateLitre();
+  const vals = { fAmt: r.amount, fLit: r.litres, fRate: r.rate };
+  ['fAmt', 'fLit', 'fRate'].forEach(id => {
+    $(id).classList.remove('auto', 'scan');
+    if (vals[id] != null) { $(id).value = String(vals[id]); $(id).classList.add('scan'); }
+  });
+  // if one value is edited later, the rate (the derived one) is the first to be recalculated
+  touchedOrder = ['fRate', 'fAmt', 'fLit'].filter(id => vals[id] != null).slice(-2);
+  if (photos.length < MAX_PHOTOS) { photos.push(img); renderPreviews(); }
+  let when = '';
+  if (file.lastModified > 1420070400000) {
+    const d = new Date(file.lastModified); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    const iso = d.toISOString(); $('fDate').value = iso.slice(0, 10); $('fTime').value = iso.slice(11, 16); dtTouched = true;
+    when = ' Date and time come from the photo file. Correct them if they look wrong.';
+  }
+  const shown = [];
+  if (r.amount != null) shown.push(money2(r.amount));
+  if (r.litres != null) shown.push(r.litres + ' L');
+  if (r.rate != null) shown.push(money2(r.rate) + '/L');
+  const warn = [];
+  if (r.derived) warn.push('One value was worked out from the other two.');
+  if (r.consistent === false) warn.push('Amount, litres and rate do not agree. Please compare with the pump.');
+  if (r.confidence === 'low') warn.push('The photo was hard to read. Please check every value.');
+  if (r.note) warn.push(r.note);
+  let html = '\x3Cspan class="chip ok">Read from photo\x3C/span> \x3Cb>' + esc(shown.join(' · ')) + '\x3C/b>';
+  if (warn.length) html += '\x3Cdiv class="hint">' + warn.map(w => esc(w)).join(' ') + '\x3C/div>';
+  html += '\x3Cdiv class="hint">Now enter the odometer reading and save.' + esc(when) + '\x3C/div>';
+  setScan(html);
+  $('fOdo').focus();
+}
+wirePicker('s', async fs => { await scanPump(fs[0]); });
+
+/* ---------- Payment details (typed, or read from a payment screenshot) ---------- */
+function isOnline() { return $('fPay').value !== '' && $('fPay').value !== 'Cash'; }
+function syncPayAt() {
+  if (isOnline() && payAtAuto && $('fDate').value && $('fTime').value) $('fPayAt').value = $('fDate').value + 'T' + $('fTime').value;
+}
+function updatePay() { $('payBox').style.display = isOnline() ? 'block' : 'none'; syncPayAt(); }
+function initPay() {
+  try { const l = localStorage.getItem('lastPay'); if (l && [...$('fPay').options].some(o => o.value === l)) $('fPay').value = l; } catch (e) { /* storage may be blocked */ }
+  updatePay();
+}
+$('fPay').addEventListener('change', () => {
+  try { localStorage.setItem('lastPay', $('fPay').value); } catch (e) { /* storage may be blocked */ }
+  updatePay();
+});
+['fDate', 'fTime'].forEach(i => $(i).addEventListener('input', syncPayAt));
+$('fPayAt').addEventListener('input', () => { payAtAuto = false; $('fPayAt').classList.remove('scan'); });
+['fPayRef', 'fPayTo'].forEach(i => $(i).addEventListener('input', () => $(i).classList.remove('scan')));
+
+function setPaySt(html, busy) {
+  $('pSt').innerHTML = html || '';
+  $('pCam').disabled = !!busy; $('pPick').disabled = !!busy;
+}
+async function scanPayment(file) {
+  if (!file) return;
+  if (!(window.google && google.script && google.script.run)) return setPaySt('\x3Cspan class="err">This page is not connected to your sheet.\x3C/span>');
+  setPaySt('Reading the screenshot…', true);
+  let img;
+  try { img = await compress(file, 2000, 0.85); }
+  catch (e) { return setPaySt('\x3Cspan class="err">Could not read that image. Try a JPG or PNG.\x3C/span>'); }
+  try { applyPayment(await call('readPaymentScreenshot', { mime: img.mime, data: img.data }), img); }
+  catch (e) { setPaySt('\x3Cspan class="err">' + esc(errText(e)) + '\x3C/span>'); }
+}
+function applyPayment(r, img) {
+  if (r.amount == null && !r.ref && !r.payTo) {
+    return setPaySt('\x3Cspan class="err">' + esc(r.note || 'I could not read the payment details. Please type them.') + '\x3C/span>');
+  }
+  if (!isOnline()) $('fPay').value = r.mode && [...$('fPay').options].some(o => o.value === r.mode) ? r.mode : 'UPI';
+  try { localStorage.setItem('lastPay', $('fPay').value); } catch (e) { /* storage may be blocked */ }
+  if (r.app && [...$('fPayApp').options].some(o => o.value === r.app)) $('fPayApp').value = r.app;
+  if (r.paidAt) { $('fPayAt').value = r.paidAt.replace(' ', 'T'); payAtAuto = false; $('fPayAt').classList.add('scan'); }
+  updatePay();
+  if (r.ref) { $('fPayRef').value = r.ref; $('fPayRef').classList.add('scan'); }
+  if (r.payTo) { $('fPayTo').value = r.payTo; $('fPayTo').classList.add('scan'); }
+  const warn = [];
+  if (r.note) warn.push(r.note);
+  if (!r.ref) warn.push('The reference number was not found. Type it if you need it.');
+  if (r.amount != null) {
+    const cur = parseFloat($('fAmt').value);
+    if (!(cur > 0)) {
+      $('fAmt').value = String(r.amount); $('fAmt').classList.remove('auto'); $('fAmt').classList.add('scan');
+      touchedOrder = touchedOrder.filter(x => x !== 'fAmt'); touchedOrder.push('fAmt');
+      if (touchedOrder.length > 2) touchedOrder.shift();
+      recalc();
+    } else if (Math.abs(cur - r.amount) > 0.5) {
+      warn.push('The screenshot shows ' + money2(r.amount) + ' but the amount entered is ' + money2(cur) + '. Please check.');
+    }
+  }
+  if (photos.length < MAX_PHOTOS) { photos.push(img); renderPreviews(); }
+  const bits = [];
+  if (r.mode) bits.push(r.mode + (r.app ? ' · ' + r.app : ''));
+  if (r.amount != null) bits.push(money2(r.amount));
+  if (r.ref) bits.push('Ref ' + r.ref);
+  if (r.payTo) bits.push('to ' + r.payTo);
+  let html = '\x3Cspan class="chip ok">Read from screenshot\x3C/span> \x3Cb>' + esc(bits.join(' · ')) + '\x3C/b>';
+  if (warn.length) html += '\x3Cdiv class="hint">' + warn.map(w => esc(w)).join(' ') + '\x3C/div>';
+  html += '\x3Cdiv class="hint">The screenshot is saved with this expense. Check the details, then save.\x3C/div>';
+  setPaySt(html);
+}
+wirePicker('p', async fs => { await scanPayment(fs[0]); });
+
+/* ---------- Receipts and bills ---------- */
+function setRcSt(html, busy) {
+  $('rSt').innerHTML = html || '';
+  $('rCam').disabled = !!busy; $('rPick').disabled = !!busy;
+}
+['fVendor', 'fBill'].forEach(i => $(i).addEventListener('input', () => $(i).classList.remove('scan')));
+async function scanReceipt(file) {
+  if (!file) return;
+  if (!(window.google && google.script && google.script.run)) return setRcSt('\x3Cspan class="err">This page is not connected to your sheet.\x3C/span>');
+  setRcSt('Reading the receipt…', true);
+  let img;
+  try { img = await compress(file, 2400, 0.85); }
+  catch (e) { return setRcSt('\x3Cspan class="err">Could not read that photo. Try a JPG or PNG.\x3C/span>'); }
+  try { applyReceipt(await call('readReceipt', { mime: img.mime, data: img.data }), img); }
+  catch (e) { setRcSt('\x3Cspan class="err">' + esc(errText(e)) + '\x3C/span>'); }
+}
+function applyReceipt(r, img) {
+  if (r.amount == null && !r.vendor && !r.date) {
+    return setRcSt('\x3Cspan class="err">' + esc(r.note || 'I could not read this receipt. Please type the details.') + '\x3C/span>');
+  }
+  const warn = [];
+  const norm = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let matched = '';
+  if (r.regNo) {
+    const v = D.vehicles.find(x => norm(x.reg) === r.regNo);
+    if (v) { $('fVeh').value = v.id; matched = v.name; }
+    else warn.push('Vehicle number ' + r.regNo + ' on the receipt does not match any of your vehicles.');
+  }
+  if (r.category && [...$('fCat').options].some(o => o.value === r.category)) $('fCat').value = r.category;
+  updateLitre();
+  if (r.date) {
+    $('fDate').value = r.date;
+    $('fTime').value = r.time || (r.date === today() ? $('fTime').value : '');
+    dtTouched = true; syncPayAt();
+  }
+  if (r.amount != null) {
+    const cur = parseFloat($('fAmt').value);
+    if (!(cur > 0)) { $('fAmt').value = String(r.amount); $('fAmt').classList.remove('auto'); $('fAmt').classList.add('scan'); }
+    else if (Math.abs(cur - r.amount) > 0.5) warn.push('The receipt shows ' + money2(r.amount) + ' but the amount entered is ' + money2(cur) + '. Please check.');
+  }
+  if (r.category === 'Fuel' && r.litres != null && r.rate != null) {
+    $('fLit').value = String(r.litres); $('fRate').value = String(r.rate);
+    ['fLit', 'fRate'].forEach(id => { $(id).classList.remove('auto'); $(id).classList.add('scan'); });
+    touchedOrder = ['fAmt', 'fLit'];
+  }
+  if (r.vendor) { $('fVendor').value = r.vendor; $('fVendor').classList.add('scan'); }
+  if (r.billNo) { $('fBill').value = r.billNo; $('fBill').classList.add('scan'); }
+  if (r.payMode && [...$('fPay').options].some(o => o.value === r.payMode)) { $('fPay').value = r.payMode; updatePay(); }
+  if (r.validUntil && DUE_CATS.indexOf($('fCat').value) >= 0 && !$('fDue').value && r.validUntil > $('fDate').value) {
+    $('fDue').value = r.validUntil; $('fDue').classList.add('scan');
+  }
+  if (photos.length < MAX_PHOTOS) { photos.push(img); renderPreviews(); }
+  const bits = [];
+  if (r.category) bits.push(r.category);
+  if (r.amount != null) bits.push(money2(r.amount));
+  if (r.litres != null) bits.push(r.litres + ' L');
+  if (r.rate != null) bits.push(money2(r.rate) + '/L');
+  if (r.date) bits.push(fmtDate(r.date) + (r.time ? ' ' + r.time : ''));
+  if (r.vendor) bits.push(r.vendor);
+  if (r.billNo) bits.push('Bill ' + r.billNo);
+  if (r.note) warn.unshift(r.note);
+  if (r.confidence === 'low') warn.push('The receipt was hard to read. Please check every value.');
+  let html = '\x3Cspan class="chip ok">Read from receipt\x3C/span> \x3Cb>' + esc(bits.join(' · ')) + '\x3C/b>';
+  if (matched) html += '\x3Cdiv class="hint">Vehicle matched by its number: ' + esc(matched) + '.\x3C/div>';
+  if (r.validUntil) html += '\x3Cdiv class="hint">Valid until ' + esc(fmtDate(r.validUntil)) + (DUE_CATS.indexOf($('fCat').value) >= 0 ? ', used as the next due date.' : '.') + '\x3C/div>';
+  if (warn.length) html += '\x3Cdiv class="hint">' + warn.map(w => esc(w)).join(' ') + '\x3C/div>';
+  html += '\x3Cdiv class="hint">Check the details, then save.\x3C/div>';
+  setRcSt(html);
+}
+wirePicker('r', async fs => { await scanReceipt(fs[0]); });
+
+/* ---------- Trips ---------- */
+let tFromLoc = null, endLocs = {}, tLocBusy = false, tDtTouched = false;
+const openTrips = () => D.trips.filter(t => t.status === 'Open');
+const openTripFor = vid => D.trips.find(t => t.vehicleId === vid && t.status === 'Open');
+const km1 = n => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 1 }) + ' km';
+const shortPlace = p => String(p || '').split(',').slice(0, 2).join(',').trim();
+const tripCard = id => document.querySelector('#tOpen [data-tid="' + id + '"]');
+function lastOdo(vid) {
+  let m = 0;
+  D.expenses.forEach(e => { if (e.vehicleId === vid && e.odo !== '' && Number(e.odo) > m) m = Number(e.odo); });
+  D.trips.forEach(t => { if (t.vehicleId === vid) [t.startOdo, t.endOdo].forEach(x => { if (x !== '' && Number(x) > m) m = Number(x); }); });
+  return m;
+}
+function duration(a, b) {
+  const ms = new Date(String(b).replace(' ', 'T')) - new Date(String(a).replace(' ', 'T'));
+  if (!(ms >= 0)) return '';
+  const m = Math.round(ms / 60000), h = Math.floor(m / 60);
+  return (h ? h + ' h ' : '') + (m % 60) + ' min';
+}
+const when = s => fmtDate(String(s).slice(0, 10)) + ' ' + String(s).slice(11);
+
+/* tick box on the Add screen: attach an expense to the open trip of the chosen vehicle */
+function updateTripTick() {
+  const t = openTripFor($('fVeh').value);
+  $('tripTick').style.display = t ? 'flex' : 'none';
+  if (t) $('fTripName').textContent = 'Add to the open trip' + (t.purpose ? ': ' + t.purpose : '') + ' (started ' + fmtDate(String(t.startAt).slice(0, 10)) + ')';
+}
+function tripTickOn() { return $('tripTick').style.display !== 'none' && $('fTrip').checked && !!openTripFor($('fVeh').value); }
+$('fVeh').addEventListener('change', updateTripTick);
+
+/* start form */
+function setTripNow() {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  const iso = d.toISOString(); $('tDate').value = iso.slice(0, 10); $('tTime').value = iso.slice(11, 16); tDtTouched = false;
+}
+['tDate', 'tTime'].forEach(i => $(i).addEventListener('input', () => { tDtTouched = true; }));
+function updateStartForm() {
+  const vid = $('tVeh').value, open = vid ? openTripFor(vid) : null, lo = vid ? lastOdo(vid) : 0;
+  $('tBlock').style.display = open ? 'block' : 'none';
+  $('tBlock').textContent = open ? 'This vehicle already has a trip in progress. End it first, above.' : '';
+  $('tStartBtn').disabled = !vid || !!open;
+  $('tOdoHint').textContent = lo ? 'Last reading for this vehicle: ' + km1(lo) + '.' : '';
+}
+$('tVeh').addEventListener('change', updateStartForm);
+$('tStartBtn').addEventListener('click', async () => {
+  const vid = $('tVeh').value;
+  if (!vid) return toast('Add a vehicle first.', true);
+  const odo = $('tOdo').value;
+  if (odo === '' || !(Number(odo) >= 0)) return toast('Enter the start odometer reading.', true);
+  const lo = lastOdo(vid);
+  if (lo && Number(odo) < lo && !confirm('This is lower than the last reading (' + km1(lo) + '). Start the trip anyway?')) return;
+  const t = { vehicleId: vid, startAt: $('tDate').value + ' ' + $('tTime').value, startOdo: odo, kind: $('tKind').value, purpose: $('tPurpose').value,
+    startPlace: $('tFrom').value, startLat: tFromLoc ? tFromLoc.lat : '', startLng: tFromLoc ? tFromLoc.lng : '' };
+  const ok = await mutate('startTrip', [t], 'Trip started.', $('tStartBtn'));
+  if (ok) { $('tOdo').value = ''; $('tPurpose').value = ''; $('tFrom').value = ''; $('tFrom').dataset.auto = ''; tFromLoc = null; showFromLoc(); setTripNow(); }
+  updateStartForm();
+});
+
+/* places: automatic when location is already allowed, otherwise a button */
+function locInfoHtml(pos) {
+  return (pos.pin ? '\x3Cspan class="chip ok">Pinned on map\x3C/span>' : '\x3Cspan class="chip ok">Location captured · ±' + pos.acc + ' m\x3C/span>') + '\x3Ca href="' + mapUrl(pos.lat, pos.lng) + '" target="_blank" rel="noopener">View on map\x3C/a>';
+}
+function showFromLoc(msg, isErr) {
+  $('tFromBtn').parentNode.style.display = tFromLoc ? 'none' : 'grid';
+  $('tFromSt').innerHTML = (tFromLoc ? locInfoHtml(tFromLoc) + '\x3Cbutton type="button" class="tbtn" id="tFromRef">Refresh\x3C/button>' : '') +
+    (msg ? '\x3Cspan class="' + (isErr ? 'err' : '') + '">' + esc(msg) + '\x3C/span>' : '');
+}
+function showEndLoc(card, msg, isErr) {
+  const pos = endLocs[card.dataset.tid];
+  card.querySelector('[data-act="endLoc"]').parentNode.style.display = pos ? 'none' : 'grid';
+  card.querySelector('[data-f="endSt"]').innerHTML = (pos ? locInfoHtml(pos) + '\x3Cbutton type="button" class="tbtn" data-act="endLoc">Refresh\x3C/button>' : '') +
+    (msg ? '\x3Cspan class="' + (isErr ? 'err' : '') + '">' + esc(msg) + '\x3C/span>' : '');
+}
+const POS_FRESH_MS = 2 * 60 * 1000;
+const freshPos = p => !!p && Date.now() - p.t < POS_FRESH_MS;
+const holdPos = p => !!p && (p.pin || freshPos(p));
+function geoOnce(ok, bad) {
+  navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy), t: Date.now() }),
+    bad, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+}
+async function fillPlace(pos, input) {
+  if (!input || (input.value.trim() && input.dataset.auto !== '1')) return;
+  try {
+    const a = await call('reverseGeocode', pos.lat, pos.lng);
+    if (a && (!input.value.trim() || input.dataset.auto === '1')) { input.value = a; input.dataset.auto = '1'; }
+  } catch (e) { /* the place can be typed */ }
+}
+function tripLocMsg(target, msg) {
+  if (target === 'from') showFromLoc(msg, true);
+  else if (target !== 'all') { const c = tripCard(target); if (c) showEndLoc(c, msg, true); }
+}
+function locateTrips(target, auto) {
+  if (tLocBusy) return;
+  if (!navigator.geolocation) { if (!auto) tripLocMsg(target, 'Location is not available here. Type the place instead.'); return; }
+  tLocBusy = true;
+  geoOnce(pos => {
+    tLocBusy = false;
+    const keys = target === 'all' ? ['from'].concat(openTrips().map(t => t.id)) : [target];
+    keys.forEach(k => {
+      if (k === 'from') {
+        if (target !== 'all' || !holdPos(tFromLoc)) { tFromLoc = pos; showFromLoc(); fillPlace(pos, $('tFrom')); }
+      } else if (target !== 'all' || !holdPos(endLocs[k])) {
+        endLocs[k] = pos;
+        const c = tripCard(k);
+        if (c) { showEndLoc(c); fillPlace(pos, c.querySelector('[data-f="endPlace"]')); }
+      }
+    });
+  }, err => { tLocBusy = false; if (!auto) tripLocMsg(target, geoMsg(err)); });
+}
+async function autoTripLocate() {
+  if (!$('v-trips').classList.contains('on') || tLocBusy) return;
+  if (!navigator.geolocation || !(navigator.permissions && navigator.permissions.query)) return;
+  const needFrom = !holdPos(tFromLoc) && !openTripFor($('tVeh').value), needEnd = openTrips().some(t => !holdPos(endLocs[t.id]));
+  if (!needFrom && !needEnd) return;
+  try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'granted') locateTrips('all', true); }
+  catch (e) { /* the buttons still work */ }
+}
+$('tFromBtn').addEventListener('click', () => locateTrips('from', false));
+$('tFromSt').addEventListener('click', e => { if (e.target.id === 'tFromRef') locateTrips('from', false); });
+$('tFrom').addEventListener('input', () => { $('tFrom').dataset.auto = ''; });
+
+/* trip cards */
+const placeUrl = (place, lat, lng) => (lat !== '' && lat != null && lng !== '' && lng != null) ? mapUrl(lat, lng)
+  : (place ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) : '');
+function routeUrl(t) {
+  const pt = (lat, lng, place) => (lat !== '' && lat != null && lng !== '' && lng != null) ? lat + ',' + lng : (place || '');
+  const o = pt(t.startLat, t.startLng, t.startPlace), d = pt(t.endLat, t.endLng, t.endPlace);
+  return o && d ? 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(d) + '&travelmode=driving' : '';
+}
+function placeLine(label, place, lat, lng) {
+  const u = placeUrl(place, lat, lng), txt = place || (u ? lat + ', ' + lng : '');
+  if (!txt) return '';
+  return '\x3Cdiv class="loc">' + ico('pin') + '\x3Cspan>' + label + ': ' + (u ? '\x3Ca href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(txt) + '\x3C/a>' : esc(txt)) + '\x3C/span>\x3C/div>';
+}
+function cpListHtml(t) {
+  const list = D.checkpoints.filter(c => c.tripId === t.id).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  if (!list.length) return '\x3Cdiv class="hint" style="margin:6px 0 8px">Tap "Add checkpoint here" at a stop to record the time and place.\x3C/div>';
+  return list.map(c => '\x3Cdiv class="tle">\x3Cdiv class="tlt">' + esc(String(c.at).slice(11)) + '\x3C/div>\x3Cdiv class="tlb">\x3Cb>' + esc(c.note || 'Checkpoint') + '\x3C/b>' +
+    '\x3Cdiv class="sub">' + esc([shortPlace(c.place), c.odo !== '' ? km1(c.odo) : ''].filter(Boolean).join(' · ') || 'No location') + '\x3C/div>\x3C/div>' +
+    '\x3Cbutton type="button" class="ibtn bad" data-cpdel="' + esc(c.id) + '" aria-label="Delete checkpoint">' + ico('trash') + '\x3C/button>\x3C/div>').join('');
+}
+function openCardHtml(t) {
+  const st = t.stats || {};
+  return '\x3Cdiv class="card" data-tid="' + esc(t.id) + '">' +
+    '\x3Cdiv class="ex1">\x3Cdiv>\x3Cb>Trip in progress\x3C/b>\x3Cdiv class="sub">' + esc(t.vehicle) + ' · ' + esc(t.kind) + (t.purpose ? ' · ' + esc(t.purpose) : '') + '\x3C/div>\x3C/div>\x3Cspan class="chip warn">Open\x3C/span>\x3C/div>' +
+    '\x3Cdiv class="sub" style="margin-top:6px">Started ' + esc(when(t.startAt)) + ' at ' + esc(km1(t.startOdo)) + '\x3C/div>' +
+    placeLine('From', t.startPlace, t.startLat, t.startLng) +
+    '\x3Cdiv class="sub" style="margin-top:6px">Expenses so far: \x3Cb>' + inr(st.totalActual || 0) + '\x3C/b> (' + (st.count || 0) + ')\x3C/div>' +
+    '\x3Ch3 style="margin-top:16px">Checkpoints\x3C/h3>' + cpListHtml(t) +
+    '\x3Cdiv class="row">\x3Cdiv>\x3Clabel>Note (optional)\x3C/label>\x3Cinput data-f="cpNote" aria-label="Checkpoint note" placeholder="e.g. Lunch, tea break" maxlength="120">\x3C/div>' +
+    '\x3Cdiv>\x3Clabel>Odometer (optional)\x3C/label>\x3Cdiv class="suf">\x3Cinput type="number" inputmode="numeric" min="0" data-f="cpOdo" aria-label="Checkpoint odometer">\x3Cspan>km\x3C/span>\x3C/div>\x3C/div>\x3C/div>' +
+    '\x3Cbutton type="button" class="btn alt sm" data-act="cp" style="margin-top:12px">' + ico('pin') + ' Add checkpoint here\x3C/button>' +
+    '\x3Cdetails data-tl="' + esc(t.id) + '">\x3Csummary>Timeline so far\x3C/summary>\x3Cdiv class="tlbody">\x3C/div>\x3C/details>' +
+    '\x3Ch3 style="margin-top:16px">End this trip\x3C/h3>' +
+    '\x3Cdiv class="row">\x3Cdiv>\x3Clabel>End date\x3C/label>\x3Cinput type="date" data-f="endDate" aria-label="End date">\x3C/div>\x3Cdiv>\x3Clabel>End time\x3C/label>\x3Cinput type="time" data-f="endTime" aria-label="End time">\x3C/div>\x3C/div>' +
+    '\x3Clabel>End odometer\x3C/label>\x3Cdiv class="suf">\x3Cinput type="number" inputmode="numeric" min="0" data-f="endOdo" aria-label="End odometer" placeholder="' + esc(String(t.startOdo)) + '">\x3Cspan>km\x3C/span>\x3C/div>' +
+    '\x3Clabel>To\x3C/label>\x3Cinput data-f="endPlace" aria-label="To" placeholder="Where the trip ended" maxlength="200">' +
+    '\x3Cdiv class="pick" style="grid-template-columns:1fr">\x3Cbutton type="button" class="btn alt sm" data-act="endLoc">' + ico('crosshair') + ' Use current location\x3C/button>\x3C/div>' +
+    '\x3Cdiv class="locst" data-f="endSt">\x3C/div>' +
+    '\x3Cdiv class="pick" style="grid-template-columns:1fr;margin-top:8px">\x3Cbutton type="button" class="btn alt sm" data-act="endPin">' + ico('pin') + ' Choose on map\x3C/button>\x3C/div>' +
+    '\x3Clabel>Notes (optional)\x3C/label>\x3Cinput data-f="notes" aria-label="Notes" maxlength="200">' +
+    '\x3Cbutton type="button" class="btn" data-act="end" style="margin-top:16px">' + ico('check') + ' End trip\x3C/button>' +
+    '\x3Cbutton type="button" class="tbtn bad" data-act="cancel">Cancel this trip\x3C/button>\x3C/div>';
+}
+function closedCardHtml(t) {
+  const st = t.stats || {};
+  const kv = (k, v) => '\x3Cdiv class="kv">\x3Cspan>' + k + '\x3C/span>\x3Cb>' + v + '\x3C/b>\x3C/div>';
+  const perKm = x => x != null ? ' · ₹' + x.toFixed(2) + '/km' : '';
+  const exps = D.expenses.filter(e => e.tripId === t.id).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  return '\x3Cdiv class="card">' +
+    '\x3Cdiv class="ex1">\x3Cdiv>\x3Cb>' + esc(shortPlace(t.startPlace) || 'Start') + ' → ' + esc(shortPlace(t.endPlace) || 'End') + '\x3C/b>' +
+    '\x3Cdiv class="sub">' + esc(t.vehicle) + (t.purpose ? ' · ' + esc(t.purpose) : '') + '\x3C/div>\x3C/div>\x3Cspan class="chip">' + esc(t.kind) + '\x3C/span>\x3C/div>' +
+    '\x3Cdiv class="sub" style="margin:6px 0 8px">' + esc(when(t.startAt)) + ' → ' + esc(when(t.endAt)) + ' · ' + esc(duration(t.startAt, t.endAt)) + '\x3C/div>' +
+    placeLine('From', t.startPlace, t.startLat, t.startLng) + placeLine('To', t.endPlace, t.endLat, t.endLng) +
+    (t.mapImage
+      ? '\x3Ca href="' + esc(routeUrl(t)) + '" target="_blank" rel="noopener" aria-label="Open the route in Google Maps">\x3Cimg class="tmap" data-fid="' + esc(t.mapImage) + '" data-full="1" alt="Map of the trip from start to end">\x3C/a>\x3Cdiv class="hint">' + (t.trackFile ? 'Drawn from your imported track.' : 'Route suggested by Google, not necessarily the road you took.') + '\x3C/div>'
+      : (D.mapsReady && routeUrl(t) ? '\x3Cbutton type="button" class="btn alt sm" data-mkmap="' + esc(t.id) + '" style="margin-top:10px">' + ico('pin') + ' Show map\x3C/button>' : '')) +
+    (routeUrl(t) ? '\x3Ca class="btn alt sm" style="margin:10px 0 12px" href="' + esc(routeUrl(t)) + '" target="_blank" rel="noopener">' + ico('navi') + ' View route on map\x3C/a>' : '') +
+    kv('Distance', '\x3Cb>' + esc(km1(t.distance)) + '\x3C/b>' + (t.mapKm !== '' && t.mapKm != null ? ' \x3Csmall>(Maps road distance ' + esc(km1(t.mapKm)) + ')\x3C/small>' : '')) +
+    kv('Odometer', esc(Number(t.startOdo).toLocaleString('en-IN') + ' → ' + Number(t.endOdo).toLocaleString('en-IN'))) +
+    (t.trackFile ? kv('Route track', esc(km1(t.trackKm)) + ' \x3Csmall>(' + t.trackPts + ' points)\x3C/small>') : '') +
+    kv('Fuel bought on the trip', inr(st.fuelActual) + (st.litres ? ' \x3Csmall>(' + st.litres + ' L)\x3C/small>' : '')) +
+    kv('Other expenses', inr(st.other)) +
+    kv('Total with actual fuel', inr(st.totalActual) + perKm(st.perKmActual)) +
+    kv('Estimated fuel cost', st.fuelEstimate != null
+      ? inr(st.fuelEstimate) + ' \x3Csmall>(' + esc(km1(t.distance)) + ' ÷ ' + st.mileage + ' km/L × ' + esc(money2(st.rate)) + ')\x3C/small>'
+      : '\x3Csmall>needs 2 or more fuel entries with odometer and litres\x3C/small>') +
+    (st.totalEstimated != null ? kv('Total with estimated fuel', inr(st.totalEstimated) + perKm(st.perKmEstimated)) : '') +
+    (exps.length ? '\x3Cdetails>\x3Csummary>Expenses on this trip (' + exps.length + ')\x3C/summary>' + exps.map(e =>
+      '\x3Cdiv class="kv">\x3Cspan>' + esc(fmtDate(e.date)) + (e.time ? ' ' + esc(e.time) : '') + ' · ' + esc(e.category) + '\x3C/span>\x3Cb>' + inr(e.amount) + '\x3C/b>\x3C/div>').join('') + '\x3C/details>' : '') +
+    '\x3Cdetails data-tl="' + esc(t.id) + '">\x3Csummary>Timeline\x3C/summary>\x3Cdiv class="tlbody">\x3C/div>\x3C/details>' +
+    (t.notes ? '\x3Cdiv class="notes">' + esc(t.notes) + '\x3C/div>' : '') +
+    '\x3Cbutton type="button" class="btn alt sm" data-trk="' + esc(t.id) + '" style="margin-top:12px">' + ico('navi') + (t.trackFile ? ' Replace route track (GPX or KML)' : ' Add route track (GPX or KML)') + '\x3C/button>' +
+    '\x3Cdiv class="exf">\x3Cspan>\x3C/span>\x3Cbutton class="ibtn bad" type="button" data-tdel="' + esc(t.id) + '" aria-label="Delete trip">' + ico('trash') + '\x3C/button>\x3C/div>\x3C/div>';
+}
+function snapEnd() {
+  const o = {};
+  document.querySelectorAll('#tOpen [data-tid]').forEach(c => {
+    o[c.dataset.tid] = {};
+    c.querySelectorAll('input[data-f]').forEach(i => { o[c.dataset.tid][i.dataset.f] = [i.value, i.dataset.auto || '']; });
+  });
+  return o;
+}
+function renderTrips() {
+  vehOptions($('tVeh'), false);
+  if (!tDtTouched) setTripNow();
+  updateStartForm();
+  const snap = snapEnd(), open = openTrips();
+  $('tOpen').innerHTML = open.map(openCardHtml).join('');
+  open.forEach(t => {
+    const c = tripCard(t.id); if (!c) return;
+    const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset()); const iso = now.toISOString();
+    c.querySelector('[data-f="endDate"]').value = iso.slice(0, 10); c.querySelector('[data-f="endTime"]').value = iso.slice(11, 16);
+    const prev = snap[t.id] || {};
+    Object.keys(prev).forEach(k => { const i = c.querySelector('input[data-f="' + k + '"]'); if (i && prev[k][0] !== '') { i.value = prev[k][0]; i.dataset.auto = prev[k][1]; } });
+    if (endLocs[t.id]) showEndLoc(c);
+  });
+  const closed = D.trips.filter(t => t.status === 'Closed').sort((a, b) => String(b.endAt).localeCompare(String(a.endAt)));
+  $('tList').innerHTML = closed.length
+    ? '\x3Cdiv class="mh">\x3Cb>Past trips\x3C/b>\x3Cspan>' + closed.length + '\x3C/span>\x3C/div>' + closed.map(closedCardHtml).join('')
+    : (open.length ? '' : emptyBox('navi', 'No trips yet', 'Start a trip above. Expenses you add during the trip are counted in its cost.'));
+  hydrate($('tList'));
+}
+$('tOpen').addEventListener('input', e => { if (e.target.dataset && e.target.dataset.f === 'endPlace') e.target.dataset.auto = ''; });
+$('tOpen').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const card = b.closest('[data-tid]'); if (!card) return;
+  const tid = card.dataset.tid, t = D.trips.find(x => x.id === tid); if (!t) return;
+  const f = k => card.querySelector('[data-f="' + k + '"]');
+  if (b.dataset.act === 'endLoc') return locateTrips(tid, false);
+  if (b.dataset.act === 'cp') {
+    const note = f('cpNote').value, odo = f('cpOdo').value;
+    if (odo !== '' && !(Number(odo) >= Number(t.startOdo))) return toast('The odometer is lower than the start of the trip (' + km1(t.startOdo) + ').', true);
+    f('cpNote').value = ''; f('cpOdo').value = '';
+    const orig = b.innerHTML; b.disabled = true; b.textContent = 'Getting your location…';
+    const pos = navigator.geolocation ? await new Promise(res => geoOnce(res, () => res(null))) : null;
+    let place = '';
+    if (pos) { try { place = (await call('reverseGeocode', pos.lat, pos.lng)) || ''; } catch (e2) { place = ''; } }
+    b.disabled = false; b.innerHTML = orig;
+    const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset()); const iso = n.toISOString();
+    await mutate('addCheckpoint', [{ tripId: tid, at: iso.slice(0, 10) + ' ' + iso.slice(11, 16), odo: odo, place: place, lat: pos ? pos.lat : '', lng: pos ? pos.lng : '', note: note }],
+      pos ? 'Checkpoint added.' : 'Checkpoint added without a location.', null);
+    return;
+  }
+  if (b.dataset.act === 'endPin') {
+    const prev = endLocs[tid], r = await pickOnMap('Mark the To place', prev ? { lat: prev.lat, lng: prev.lng } : null);
+    if (!r) return;
+    const pos = { lat: r.lat, lng: r.lng, acc: 0, t: Date.now(), pin: true }, input = f('endPlace');
+    endLocs[tid] = pos; showEndLoc(card);
+    input.dataset.auto = '1'; if (r.place) input.value = r.place; else fillPlace(pos, input);
+    return;
+  }
+  if (b.dataset.act === 'cancel') {
+    if (confirm('Cancel this trip? Its expenses are kept but no longer belong to a trip.')) mutate('deleteTrip', [tid], 'Trip cancelled.');
+    return;
+  }
+  if (b.dataset.act === 'end') {
+    const endOdo = f('endOdo').value;
+    if (endOdo === '' || !(Number(endOdo) >= 0)) return toast('Enter the end odometer reading.', true);
+    if (Number(endOdo) < Number(t.startOdo)) return toast('The end odometer is lower than the start (' + km1(t.startOdo) + ').', true);
+    const dist = Number(endOdo) - Number(t.startOdo);
+    if (dist > 3000 && !confirm('That makes ' + km1(dist) + '. Is the reading right?')) return;
+    const pos = endLocs[tid];
+    const p = { id: tid, endAt: f('endDate').value + ' ' + f('endTime').value, endOdo: endOdo, endPlace: f('endPlace').value,
+      endLat: pos ? pos.lat : '', endLng: pos ? pos.lng : '', notes: f('notes').value };
+    const ok = await mutate('endTrip', [p], 'Trip ended.', b);
+    if (ok) delete endLocs[tid];
+  }
+});
+$('tList').addEventListener('click', e => {
+  const d = e.target.closest('[data-tdel]');
+  if (d && confirm('Delete this trip? Its expenses are kept.')) mutate('deleteTrip', [d.dataset.tdel], 'Trip deleted.');
+});
+
+$('tList').addEventListener('click', async e => {
+  const m = e.target.closest('[data-mkmap]'); if (!m) return;
+  await mutate('makeTripMap', [m.dataset.mkmap], 'Map created.', m);
+});
+
+/* ---------- Choose a place on a Google map (move the map under the pin, or tap it) ---------- */
+let pkMap = null, pkDone = null, pkTimer = null, pkSeq = 0, pkAddr = '', pkCur = null, pkLoading = null;
+function mapsLoaded() { return !!(window.google && google.maps && google.maps.Map); }
+function loadGoogleMaps(key) {
+  if (mapsLoaded()) return Promise.resolve();
+  if (pkLoading) return pkLoading;
+  pkLoading = new Promise((ok, bad) => {
+    const fail = m => { pkLoading = null; bad(new Error(m)); };
+    window.__gmReady = () => ok();
+    window.gm_authFailure = () => { toast('Google rejected the Maps key. Enable the Maps JavaScript API for it and check that it allows this page.', true); pkFinish(null); };
+    const sc = document.createElement('script');
+    sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&callback=__gmReady';
+    sc.async = true; sc.onerror = () => fail('Could not load Google Maps. Check your internet connection.');
+    document.head.appendChild(sc);
+    setTimeout(() => { if (!mapsLoaded()) fail('Google Maps took too long to load.'); }, 15000);
+  });
+  return pkLoading;
+}
+function pkFinish(result) {
+  const done = pkDone; pkDone = null;
+  $('pk').style.display = 'none'; clearTimeout(pkTimer);
+  if (done) done(result);
+}
+function pkStart(initial) {
+  if (initial && initial.lat != null) return { lat: Number(initial.lat), lng: Number(initial.lng), zoom: 16 };
+  try {
+    const l = JSON.parse(localStorage.getItem('lastPin') || 'null');
+    if (l && isFinite(l.lat) && isFinite(l.lng)) return { lat: l.lat, lng: l.lng, zoom: 14 };
+  } catch (e) { /* storage may be blocked */ }
+  const withPos = D.expenses.filter(e => e.lat !== '' && e.lat != null && e.lng !== '' && e.lng != null)
+    .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  if (withPos.length) { const e = withPos[withPos.length - 1]; return { lat: Number(e.lat), lng: Number(e.lng), zoom: 13 }; }
+  return { lat: 22.5, lng: 80, zoom: 5 };
+}
+function pickOnMap(title, initial) {
+  return new Promise(async resolve => {
+    if (pkDone) pkFinish(null);
+    pkDone = resolve;
+    $('pkTitle').textContent = title; $('pkAddr').textContent = 'Opening the map…'; $('pkQ').value = ''; pkAddr = ''; pkCur = null;
+    $('pk').style.display = 'flex';
+    let key = '';
+    try { key = await call('getMapsBrowserKey'); } catch (e) { key = ''; }
+    if (!key) { toast('Add your Google Maps key first (script property GOOGLE_MAPS_API_KEY).', true); return pkFinish(null); }
+    try { await loadGoogleMaps(key); } catch (e) { toast(errText(e), true); return pkFinish(null); }
+    if (!pkDone) return;
+    const s = pkStart(initial);
+    if (!pkMap) {
+      pkMap = new google.maps.Map($('pkMap'), { center: { lat: s.lat, lng: s.lng }, zoom: s.zoom, streetViewControl: false, fullscreenControl: false, clickableIcons: false, gestureHandling: 'greedy' });
+      pkMap.addListener('click', e => { if (e && e.latLng) pkMap.panTo(e.latLng); });
+      pkMap.addListener('idle', pkIdle);
+    } else { pkMap.setCenter({ lat: s.lat, lng: s.lng }); pkMap.setZoom(s.zoom); }
+    pkIdle();
+  });
+}
+function pkIdle() {
+  if (!pkMap || !pkDone) return;
+  const c = pkMap.getCenter(); if (!c) return;
+  const lat = +c.lat().toFixed(6), lng = +c.lng().toFixed(6);
+  pkCur = { lat, lng }; pkAddr = '';
+  $('pkAddr').textContent = lat + ', ' + lng;
+  clearTimeout(pkTimer); const my = ++pkSeq;
+  pkTimer = setTimeout(async () => {
+    try { const a = await call('reverseGeocode', lat, lng); if (my === pkSeq && a) { pkAddr = a; $('pkAddr').textContent = a; } }
+    catch (e) { /* the coordinates are enough */ }
+  }, 500);
+}
+$('pkClose').addEventListener('click', () => pkFinish(null));
+$('pkOk').addEventListener('click', () => {
+  if (!pkCur) return toast('Move the map to the place first.', true);
+  try { localStorage.setItem('lastPin', JSON.stringify(pkCur)); } catch (e) { /* storage may be blocked */ }
+  pkFinish({ lat: pkCur.lat, lng: pkCur.lng, place: pkAddr });
+});
+$('pkMe').addEventListener('click', () => {
+  if (!navigator.geolocation || !pkMap) return toast('Location is not available here.', true);
+  geoOnce(p => { pkMap.setCenter({ lat: p.lat, lng: p.lng }); pkMap.setZoom(16); }, err => toast(geoMsg(err), true));
+});
+$('pkGo').addEventListener('click', async () => {
+  const q = $('pkQ').value.trim();
+  if (!q || !pkMap) return;
+  try { const r = await call('geocodePlace', q); pkMap.setCenter({ lat: r.lat, lng: r.lng }); pkMap.setZoom(15); }
+  catch (e) { toast(errText(e), true); }
+});
+$('pkQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('pkGo').click(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pkDone) pkFinish(null); });
+$('tFromMap').addEventListener('click', async () => {
+  const r = await pickOnMap('Mark the From place', tFromLoc ? { lat: tFromLoc.lat, lng: tFromLoc.lng } : null);
+  if (!r) return;
+  tFromLoc = { lat: r.lat, lng: r.lng, acc: 0, t: Date.now(), pin: true };
+  showFromLoc();
+  $('tFrom').dataset.auto = '1'; if (r.place) $('tFrom').value = r.place; else fillPlace(tFromLoc, $('tFrom'));
+});
+
+/* ---------- Timeline of a trip ---------- */
+const durText = sec => { const m = Math.round(Number(sec) / 60), h = Math.floor(m / 60); return (h ? h + ' h ' : '') + String(m % 60).padStart(2, '0') + ' min'; };
+const stamp2 = at => fmtDate(String(at).slice(0, 10)).slice(0, 5) + ' ' + String(at).slice(11);
+function tlHtml(r) {
+  const icon = { start: 'navi', checkpoint: 'pin', expense: 'card', stop: 'tag', end: 'check' };
+  const sum = r.track ? '\x3Cdiv class="hint" style="margin:0 0 6px">Track (' + esc(r.track.source || 'file') + '): ' + esc(km1(r.track.km)) +
+    (r.track.durationSec ? ', ' + esc(durText(r.track.durationSec)) : '') + (r.track.avgKmh ? ', average moving speed ' + esc(String(r.track.avgKmh)) + ' km/h' : '') +
+    ', ' + r.track.stops + ' stop' + (r.track.stops === 1 ? '' : 's') + ' of 10 minutes or more.\x3C/div>' : '';
+  return sum + r.entries.map(e => {
+    const u = placeUrl(e.place, e.lat, e.lng);
+    const where = e.place ? (u ? '\x3Ca href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(shortPlace(e.place)) + '\x3C/a>' : esc(shortPlace(e.place)))
+      : (u ? '\x3Ca href="' + esc(u) + '" target="_blank" rel="noopener">View on map\x3C/a>' : '');
+    const bits = [where, e.odo !== '' && e.odo != null ? esc(km1(e.odo)) : ''].filter(Boolean).join(' · ');
+    return '\x3Cdiv class="tle">\x3Cdiv class="tlt">' + esc(stamp2(e.at)) + '\x3C/div>\x3Cdiv class="tlb">' + ico(icon[e.kind] || 'tag') + ' \x3Cb>' + esc(e.title) + '\x3C/b>' +
+      (e.amount ? ' · ' + inr(e.amount) : '') + (e.detail ? ' · ' + esc(e.detail) : '') + (bits ? '\x3Cdiv class="sub">' + bits + '\x3C/div>' : '') + '\x3C/div>\x3C/div>';
+  }).join('');
+}
+async function loadTimeline(det) {
+  const body = det.querySelector('.tlbody');
+  if (!body || det.dataset.loading) return;
+  det.dataset.loading = '1'; body.textContent = 'Loading…';
+  try { body.innerHTML = tlHtml(await call('getTripTimeline', det.dataset.tl)); }
+  catch (e) { body.textContent = errText(e); }
+  det.dataset.loading = '';
+}
+['tOpen', 'tList'].forEach(id => $(id).addEventListener('toggle', e => {
+  if (e.target.matches && e.target.matches('details[data-tl]') && e.target.open) loadTimeline(e.target);
+}, true));
+$('tOpen').addEventListener('click', async e => {
+  const d = e.target.closest('[data-cpdel]');
+  if (d && confirm('Delete this checkpoint?')) mutate('deleteCheckpoint', [d.dataset.cpdel], 'Checkpoint deleted.');
+});
+
+/* ---------- Route track files (GPX or KML from another app) ---------- */
+function hav(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(x)));
+}
+function parseTrackText(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('That file could not be read. Use a GPX or KML file.');
+  const tags = n => Array.from(doc.getElementsByTagNameNS('*', n));
+  const toT = str => { const ms = Date.parse(String(str || '').trim()); return isFinite(ms) ? Math.round(ms / 1000) : null; };
+  const out = [];
+  tags('trkpt').forEach(e => {
+    const lat = parseFloat(e.getAttribute('lat')), lng = parseFloat(e.getAttribute('lon'));
+    if (!isFinite(lat) || !isFinite(lng)) return;
+    const te = e.getElementsByTagNameNS('*', 'time')[0];
+    out.push({ lat, lng, t: te ? toT(te.textContent) : null });
+  });
+  if (out.length) return { points: out, source: 'GPX' };
+  const coords = tags('coord'), whens = tags('when');   // KML "gx:Track": a time and a position for each point
+  coords.forEach((e, i) => {
+    const q = e.textContent.trim().split(/\s+/).map(parseFloat);
+    if (isFinite(q[0]) && isFinite(q[1])) out.push({ lat: q[1], lng: q[0], t: whens.length === coords.length ? toT(whens[i].textContent) : null });
+  });
+  if (out.length) return { points: out, source: 'KML' };
+  tags('coordinates').forEach(e => {                    // KML line: "lon,lat,alt" items, no times
+    const items = e.textContent.trim().split(/\s+/);
+    if (items.length < 2) return;
+    items.forEach(it => { const q = it.split(',').map(parseFloat); if (isFinite(q[0]) && isFinite(q[1])) out.push({ lat: q[1], lng: q[0], t: null }); });
+  });
+  if (out.length) return { points: out, source: 'KML' };
+  throw new Error('No route was found in that file.');
+}
+function analyseTrack(pts) {
+  let first = null, last = null;
+  pts.forEach(p => { if (p.t != null) { if (first === null) first = p.t; last = p.t; } });
+  // pass 1: a stop is staying within 60 m of one spot for 10 minutes or more
+  const stops = []; let anchor = pts[0];
+  const closeStop = end => { if (anchor.t != null && end.t != null && end.t - anchor.t >= 600 && hav(anchor, end) <= 60) stops.push({ t0: anchor.t, t1: end.t, lat: anchor.lat, lng: anchor.lng }); };
+  for (let i = 1; i < pts.length; i++) {
+    if (hav(anchor, pts[i]) > 60) { closeStop(pts[i - 1]); anchor = pts[i]; }
+  }
+  closeStop(pts[pts.length - 1]);
+  // pass 2: distance and moving time, ignoring the GPS jitter of a parked vehicle
+  const inStop = t => t != null && stops.some(x => t >= x.t0 && t <= x.t1);
+  let m = 0, moving = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if (inStop(a.t) && inStop(b.t)) continue;
+    const d = hav(a, b);
+    m += d;
+    if (a.t != null && b.t != null) { const dt = b.t - a.t; if (dt > 0 && dt <= 300 && d / dt >= 1) moving += dt; }
+  }
+  stops.sort((x, y) => (y.t1 - y.t0) - (x.t1 - x.t0)); stops.length = Math.min(stops.length, 30); stops.sort((x, y) => x.t0 - y.t0);
+  return { km: m / 1000, durationSec: first !== null ? last - first : 0, movingSec: moving, avgKmh: moving > 0 ? (m / moving) * 3.6 : 0, stops };
+}
+function simplifyTrack(pts, maxPts) {
+  if (pts.length <= maxPts) return pts;
+  let src = pts;
+  if (src.length > 20000) { const k = src.length / 20000; src = Array.from({ length: 20000 }, (_, i) => pts[Math.min(pts.length - 1, Math.round(i * k))]); }
+  const kx = 111320 * Math.cos(src[0].lat * Math.PI / 180), ky = 110540;
+  const X = p => p.lng * kx, Y = p => p.lat * ky;
+  let tol = 3;
+  for (let it = 0; it < 14; it++, tol *= 1.8) {
+    const keep = new Uint8Array(src.length); keep[0] = 1; keep[src.length - 1] = 1;
+    const stack = [[0, src.length - 1]];
+    while (stack.length) {
+      const [a, b] = stack.pop(); let max = 0, idx = -1;
+      const ax = X(src[a]), ay = Y(src[a]), dx = X(src[b]) - ax, dy = Y(src[b]) - ay, len2 = dx * dx + dy * dy;
+      for (let i = a + 1; i < b; i++) {
+        const px = X(src[i]) - ax, py = Y(src[i]) - ay;
+        const u = len2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / len2)) : 0;
+        const d = Math.hypot(px - u * dx, py - u * dy);
+        if (d > max) { max = d; idx = i; }
+      }
+      if (max > tol && idx > 0) { keep[idx] = 1; stack.push([a, idx], [idx, b]); }
+    }
+    const out = src.filter((_, i) => keep[i]);
+    if (out.length <= maxPts) return out;
+  }
+  return Array.from({ length: maxPts }, (_, i) => src[Math.round(i * (src.length - 1) / (maxPts - 1))]);
+}
+function readText(file) {
+  return new Promise((ok, bad) => {
+    const fr = new FileReader();
+    fr.onload = () => ok(String(fr.result)); fr.onerror = () => bad(new Error('Could not read that file.'));
+    fr.readAsText(file);
+  });
+}
+let trackTarget = null;
+$('tList').addEventListener('click', e => {
+  const b = e.target.closest('[data-trk]'); if (!b) return;
+  trackTarget = b.dataset.trk; $('trackIn').click();
+});
+$('trackIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  const tid = trackTarget; trackTarget = null;
+  if (!f || !tid) return;
+  if (f.size > 25 * 1024 * 1024) return toast('That file is over 25 MB. Export a shorter part of the drive.', true);
+  toast('Reading the track…');
+  try {
+    const parsed = parseTrackText(await readText(f));
+    if (parsed.points.length < 2) throw new Error('No route was found in that file.');
+    const an = analyseTrack(parsed.points), pts = simplifyTrack(parsed.points, 600);
+    await mutate('importTrack', [{ tripId: tid, source: parsed.source, name: f.name, km: an.km, durationSec: an.durationSec, movingSec: an.movingSec, avgKmh: an.avgKmh,
+      stops: an.stops, points: pts.map(p => [Math.round(p.lat * 1e6) / 1e6, Math.round(p.lng * 1e6) / 1e6, p.t]) }], 'Track added.', null);
+  } catch (err) { toast(errText(err), true); }
+});
+
+/* ---------- Add: save ---------- */
+$('saveBtn').addEventListener('click', async () => {
+  const fuel = $('fCat').value === 'Fuel';
+  const p = {
+    vehicleId: $('fVeh').value, date: $('fDate').value, time: $('fTime').value, category: $('fCat').value,
+    amount: $('fAmt').value, odo: $('fOdo').value, notes: $('fNotes').value,
+    litres: fuel ? $('fLit').value : '', rate: fuel ? $('fRate').value : '',
+    place: $('fPlace').value, lat: loc ? loc.lat : '', lng: loc ? loc.lng : '',
+    nextDue: DUE_CATS.indexOf($('fCat').value) >= 0 ? $('fDue').value : '', addCalendar: $('fCal').checked, vendor: $('fVendor').value, billNo: $('fBill').value, tripId: tripTickOn() ? openTripFor($('fVeh').value).id : '',
+    payMode: $('fPay').value, payApp: isOnline() ? $('fPayApp').value : '', payRef: isOnline() ? $('fPayRef').value : '',
+    payTo: isOnline() ? $('fPayTo').value : '', payAt: isOnline() && $('fPayAt').value ? $('fPayAt').value.replace('T', ' ').slice(0, 16) : '',
+    photos: photos.map(x => ({ mime: x.mime, data: x.data }))
+  };
+  if (!p.vehicleId) return toast('Add a vehicle first.', true);
+  if (p.nextDue && p.nextDue <= p.date) return toast('The next due date must be after the date of this expense.', true);
+  if (!(Number(p.amount) > 0)) return toast('Enter the amount.', true);
+  try { localStorage.setItem('lastVeh', p.vehicleId); } catch (e) {}
+  const ok = await mutate('saveExpense', [p], 'Expense saved.', $('saveBtn'));
+  if (ok) {
+    ['fAmt', 'fOdo', 'fLit', 'fRate', 'fNotes', 'fPlace', 'fDue', 'fPayRef', 'fPayTo', 'fPayAt', 'fVendor', 'fBill'].forEach(i => { $(i).value = ''; $(i).classList.remove('auto', 'scan'); });
+    touchedOrder = []; setScan(''); payAtAuto = true; setPaySt(''); setRcSt(''); loc = null; placeAuto = false; locCleared = false; renderLoc(); autoLocate(); photos = []; renderPreviews(); setNow();
+  }
+});
+
+/* ---------- History ---------- */
+const monthName = k => new Date(k + '-01T00:00').toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+function expCard(e) {
+  const [c, cl, ic] = catOf(e.category);
+  const ids = String(e.photos || '').split(',').filter(Boolean);
+  const chips = [];
+  if (e.odo !== '' && e.odo != null) chips.push(Number(e.odo).toLocaleString('en-IN') + ' km');
+  if (e.litres !== '' && e.litres != null) chips.push(e.litres + ' L');
+  if (e.rate !== '' && e.rate != null) chips.push('₹' + e.rate + '/L');
+  if (e.nextDue) chips.push('Next due ' + fmtDate(e.nextDue));
+  if (e.tripId) chips.push('On a trip');
+  const hasPos = e.lat !== '' && e.lat != null && e.lng !== '' && e.lng != null;
+  const where = e.place || (hasPos ? 'Location saved' : '');
+  const payBits = [];
+  if (e.payMode) payBits.push(e.payMode + (e.payApp ? ' · ' + e.payApp : ''));
+  if (e.payRef) payBits.push('Ref ' + e.payRef);
+  if (e.payTo) payBits.push('to ' + e.payTo);
+  const payLine = payBits.join(' · ');
+  const shopBits = [];
+  if (e.vendor) shopBits.push(e.vendor);
+  if (e.billNo) shopBits.push('Bill ' + e.billNo);
+  const shopLine = shopBits.join(' · ');
+  return ('' + '\x3Cdiv class="card">\x3Cdiv class="ex">\x3Cdiv class="ct" style="--c:' + (c) + ';--cl:' + (cl) + '">' + (ico(ic)) + '\x3C/div>\x3Cdiv class="exb">\n    \x3Cdiv class="ex1">\x3Cdiv>\x3Cb>' + (esc(e.category)) + '\x3C/b>\x3Cdiv class="sub">' + (esc(fmtDate(e.date))) + (e.time ? ', ' + esc(e.time) : '') + ' · ' + (esc(e.vehicle)) + '\x3C/div>\x3C/div>\x3Cdiv class="amt">' + (inr(e.amount)) + '\x3C/div>\x3C/div>\n    ' + (chips.length ? ('' + '\x3Cdiv class="chips">' + (chips.map(x => ('' + '\x3Cspan class="chip">' + (esc(x)) + '\x3C/span>')).join('')) + '\x3C/div>') : '') + '\n    ' + (where ? ('' + '\x3Cdiv class="loc">' + (ico('pin')) + '\x3Cspan>' + (esc(where)) + (hasPos ? ('' + ' · \x3Ca href="' + (mapUrl(esc(e.lat), esc(e.lng))) + '" target="_blank" rel="noopener">Map\x3C/a>') : '') + '\x3C/span>\x3C/div>') : '') + '\n    ' + (shopLine ? ('' + '\x3Cdiv class="loc">' + (ico('tag')) + '\x3Cspan>' + (esc(shopLine)) + '\x3C/span>\x3C/div>') : '') + '\n    ' + (payLine ? ('' + '\x3Cdiv class="loc">' + (ico('card')) + '\x3Cspan>' + (esc(payLine)) + '\x3C/span>\x3C/div>') : '') + '\n    ' + (e.notes ? ('' + '\x3Cdiv class="notes">' + (esc(e.notes)) + '\x3C/div>') : '') + '\n    \x3Cdiv class="exf">\x3Cdiv class="thumbs">' + (ids.map(id => ('' + '\x3Cbutton type="button" class="mini" data-view="' + (esc(id)) + '" aria-label="View bill photo">\x3Cimg data-fid="' + (esc(id)) + '" alt="">\x3C/button>')).join('')) + '\x3C/div>\n    \x3Cbutton class="ibtn bad" type="button" data-del="' + (esc(e.id)) + '" aria-label="Delete expense">' + (ico('trash')) + '\x3C/button>\x3C/div>\n  \x3C/div>\x3C/div>\x3C/div>');
+}
+function renderHistory() {
+  const v = $('hVeh').value, c = $('hCat').value;
+  const rows = D.expenses.filter(e => (!v || e.vehicleId === v) && (!c || e.category === c))
+    .sort((a, b) => (b.date + (b.time || '00:00') + b.added).localeCompare(a.date + (a.time || '00:00') + a.added));
+  if (!rows.length) { $('hList').innerHTML = emptyBox('list', 'No expenses yet', 'Add your first expense from the Add tab.'); return; }
+  const tot = {}; rows.forEach(e => { const k = e.date.slice(0, 7); tot[k] = (tot[k] || 0) + Number(e.amount); });
+  let html = '', cur = '';
+  rows.forEach(e => {
+    const k = e.date.slice(0, 7);
+    if (k !== cur) { cur = k; html += ('' + '\x3Cdiv class="mh">\x3Cb>' + (esc(monthName(k))) + '\x3C/b>\x3Cspan>' + (inr(tot[k])) + '\x3C/span>\x3C/div>'); }
+    html += expCard(e);
+  });
+  $('hList').innerHTML = html; hydrate($('hList'));
+}
+$('hList').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'), v = e.target.closest('[data-view]');
+  if (d && confirm('Delete this expense and its photos?')) mutate('deleteExpense', [d.dataset.del], 'Expense deleted.');
+  if (v) openLightbox({ fileId: v.dataset.view, title: 'Bill / receipt photo' });
+});
+$('hVeh').addEventListener('change', renderHistory); $('hCat').addEventListener('change', renderHistory);
+
+/* ---------- Summary ---------- */
+function mileageFor(vid) {
+  const fuel = D.expenses.filter(e => e.vehicleId === vid && e.category === 'Fuel' && e.odo !== '' && Number(e.litres) > 0).sort((a, b) => a.odo - b.odo);
+  if (fuel.length < 2) return null;
+  const km = fuel[fuel.length - 1].odo - fuel[0].odo;
+  const litres = fuel.slice(1).reduce((s, e) => s + Number(e.litres), 0);
+  return km > 0 && litres > 0 ? km / litres : null;
+}
+function costPerKm(vid) {
+  const all = D.expenses.filter(e => e.vehicleId === vid);
+  const odos = all.filter(e => e.odo !== '').map(e => Number(e.odo));
+  if (odos.length < 2) return null;
+  const km = Math.max(...odos) - Math.min(...odos);
+  return km > 0 ? all.reduce((s, e) => s + Number(e.amount), 0) / km : null;
+}
+function renderDash() {
+  if (!D.expenses.length) { $('dBody').innerHTML = emptyBox('chart', 'Nothing to summarise yet', 'Your summary appears after you add expenses.'); return; }
+  const v = $('dVeh').value, t = today();
+  const inPer = e => dPer === 'all' || (dPer === 'year' ? e.date.slice(0, 4) === t.slice(0, 4) : e.date.slice(0, 7) === t.slice(0, 7));
+  const rows = D.expenses.filter(e => (!v || e.vehicleId === v) && inPer(e));
+  const total = rows.reduce((s, e) => s + Number(e.amount), 0);
+  const byCat = {}; rows.forEach(e => byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount));
+  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
+  const months = []; const now = new Date();
+  for (let i = 5; i >= 0; i--) { const x = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); }
+  const byM = {}; D.expenses.filter(e => !v || e.vehicleId === v).forEach(e => { const k = e.date.slice(0, 7); byM[k] = (byM[k] || 0) + Number(e.amount); });
+  const maxM = Math.max(1, ...months.map(m => byM[m] || 0));
+  const mShort = m => new Date(m + '-01T00:00').toLocaleString('en-IN', { month: 'short' });
+
+  const vs = v ? D.vehicles.filter(x => x.id === v) : D.vehicles;
+  const perVeh = vs.map(x => {
+    const mk = mileageFor(x.id), ck = costPerKm(x.id);
+    const sum = D.expenses.filter(e => e.vehicleId === x.id).reduce((s, e) => s + Number(e.amount), 0);
+    return ('' + '\x3Cdiv class="card">\x3Cdiv class="vname">' + (esc(x.name)) + '\x3C/div>\x3Cdiv class="stats3">\n      \x3Cdiv>\x3Csmall>Mileage\x3C/small>\x3Cb>' + (mk ? mk.toFixed(1) + ' km/L' : '—') + '\x3C/b>\x3C/div>\n      \x3Cdiv>\x3Csmall>Cost per km\x3C/small>\x3Cb>' + (ck ? '₹' + ck.toFixed(2) : '—') + '\x3C/b>\x3C/div>\n      \x3Cdiv>\x3Csmall>Total spent\x3C/small>\x3Cb>' + (inr(sum)) + '\x3C/b>\x3C/div>\x3C/div>\x3C/div>');
+  }).join('');
+
+  $('dBody').innerHTML = ('' + '\n    \x3Cdiv class="kpis">\x3Cdiv class="kpi main">\x3Csmall>Total spent\x3C/small>\x3Cstrong>' + (inr(total)) + '\x3C/strong>\x3C/div>\n      \x3Cdiv class="kpi">\x3Csmall>Entries\x3C/small>\x3Cstrong>' + (rows.length) + '\x3C/strong>\x3C/div>\x3C/div>\n    \x3Cdiv class="card">\x3Ch3>By category\x3C/h3>\n      ' + (cats.length ? cats.map(([c, a]) => { const [col] = catOf(c); const pc = total ? Math.round(a / total * 100) : 0;
+        return ('' + '\x3Cdiv class="br">\x3Cdiv class="brt">\x3Cspan>\x3Ci class="dot" style="background:' + (col) + '">\x3C/i>' + (esc(c)) + '\x3C/span>\x3Cb>' + (inr(a)) + '\x3Cem>' + (pc) + '%\x3C/em>\x3C/b>\x3C/div>\x3Cdiv class="trk">\x3Ci style="width:' + (Math.max(2, a / cats[0][1] * 100)) + '%;background:' + (col) + '">\x3C/i>\x3C/div>\x3C/div>'); }).join('')
+        : '\x3Cdiv class="hint">Nothing recorded in this period.\x3C/div>') + '\n    \x3C/div>\n    \x3Cdiv class="card">\x3Ch3>Last 6 months\x3C/h3>\x3Cdiv class="cols">\n      ' + (months.map((m, i) => ('' + '\x3Cdiv class="col' + (i === 5 ? ' cur' : '') + '">\x3Cspan class="cv">' + ((byM[m] || 0) ? compact(byM[m]) : '') + '\x3C/span>\x3Cdiv class="cb">\x3Ci style="height:' + (Math.max(1, (byM[m] || 0) / maxM * 100)) + '%">\x3C/i>\x3C/div>\x3Cspan>' + (mShort(m)) + '\x3C/span>\x3C/div>')).join('')) + '\n    \x3C/div>\x3C/div>\n    \x3Cdiv class="title" style="margin:18px 2px 8px">\x3Ch2 style="font-size:17px">Mileage and running cost\x3C/h2>\x3C/div>\n    ' + (perVeh) + '\n    \x3Cdiv class="hint">Mileage uses fuel entries with odometer and litres, assuming full-tank fill-ups.\x3C/div>');
+}
+$('dVeh').addEventListener('change', renderDash);
+$('dSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-per]'); if (!b) return;
+  dPer = b.dataset.per; document.querySelectorAll('#dSeg button').forEach(x => x.classList.toggle('on', x === b)); renderDash();
+});
+
+/* ---------- Reminders ---------- */
+const daysLeft = due => Math.round((new Date(due + 'T00:00') - new Date(today() + 'T00:00')) / 86400000);
+const dueSoon = () => D.reminders.filter(r => r.done !== 'Yes' && daysLeft(r.due) <= 30);
+function renderRem() {
+  const rows = [...D.reminders].sort((a, b) => (a.done === 'Yes') - (b.done === 'Yes') || a.due.localeCompare(b.due));
+  $('rList').innerHTML = rows.length ? rows.map(r => {
+    const n = daysLeft(r.due), done = r.done === 'Yes';
+    const st = done ? 'ok' : n < 0 ? 'bad' : n <= 30 ? 'warn' : '';
+    const chip = done ? '\x3Cspan class="chip ok">Done\x3C/span>' : n < 0 ? ('' + '\x3Cspan class="chip bad">Overdue by ' + (-n) + ' d\x3C/span>') : n <= 30 ? ('' + '\x3Cspan class="chip warn">Due in ' + (n) + ' d\x3C/span>') : ('' + '\x3Cspan class="chip">In ' + (n) + ' d\x3C/span>');
+    return ('' + '\x3Cdiv class="card rem ' + (st) + (done ? ' done' : '') + '">\x3Cdiv class="ex1">\x3Cdiv>\x3Cb>' + (esc(r.type)) + '\x3C/b>\x3Cdiv class="sub">' + (esc(r.vehicle)) + ' · ' + (esc(fmtDate(r.due))) + (r.notes ? ' · ' + esc(r.notes) : '') + (r.eventId ? ' · In Google Calendar' : '') + '\x3C/div>\x3C/div>' + (chip) + '\x3C/div>\n      \x3Cdiv class="exf">\x3Cbutton class="tbtn" type="button" data-done="' + (esc(r.id)) + '" data-val="' + (done ? '' : '1') + '">' + (done ? 'Mark as pending' : 'Mark as done') + '\x3C/button>\n      \x3Cbutton class="ibtn bad" type="button" data-rdel="' + (esc(r.id)) + '" aria-label="Delete reminder">' + (ico('trash')) + '\x3C/button>\x3C/div>\x3C/div>');
+  }).join('') : emptyBox('bell', 'No reminders', 'Add insurance, PUC and service dates below.');
+  const n = dueSoon().length;
+  $('badgeN').style.display = n ? 'grid' : 'none'; $('badgeN').textContent = n;
+}
+$('rList').addEventListener('click', e => {
+  const d = e.target.closest('[data-done]'), x = e.target.closest('[data-rdel]');
+  if (d) mutate('setReminderDone', [d.dataset.done, !!d.dataset.val]);
+  if (x && confirm('Delete this reminder?')) mutate('deleteReminder', [x.dataset.rdel], 'Reminder deleted.');
+});
+$('badge').addEventListener('click', () => go('rem'));
+$('rBtn').addEventListener('click', async () => {
+  if (!$('rVeh').value) return toast('Add a vehicle first.', true);
+  if (!$('rDue').value) return toast('Choose a due date.', true);
+  const ok = await mutate('addReminder', [{ vehicleId: $('rVeh').value, type: $('rType').value, due: $('rDue').value, notes: $('rNotes').value, addCalendar: $('rCal').checked }], 'Reminder saved.', $('rBtn'));
+  if (ok) { $('rDue').value = ''; $('rNotes').value = ''; }
+});
+
+/* ---------- Vehicles ---------- */
+let vPhoto = null;
+function renderVeh() {
+  $('vList').innerHTML = D.vehicles.length ? D.vehicles.map(v => {
+    const n = D.gallery.filter(g => g.vehicleId === v.id).length;
+    return ('' + '\x3Cdiv class="card vcard">\x3Cbutton type="button" class="vthumb" data-gal="' + (esc(v.id)) + '" aria-label="Open ' + (esc(v.name)) + ' gallery">' + (v.photo ? ('' + '\x3Cimg data-fid="' + (esc(v.photo)) + '" alt="">') : ico('car')) + '\x3C/button>\n      \x3Cdiv>\x3Cdiv class="vname">' + (esc(v.name)) + '\x3C/div>\x3Cdiv class="sub">' + (esc(v.reg || 'No registration added')) + (v.fuel ? ' · ' + esc(v.fuel) : '') + '\x3C/div>\n      \x3Cbutton type="button" class="tbtn" data-gal="' + (esc(v.id)) + '">' + (ico('image')) + ' Gallery (' + (n) + ')\x3C/button>\x3C/div>\x3C/div>');
+  }).join('') : emptyBox('car', 'No vehicles yet', 'Add your first vehicle below.');
+  hydrate($('vList'));
+}
+function renderVPrev() { $('nPrev').innerHTML = vPhoto ? prevHtml([vPhoto], 'data-nrm', 'Vehicle photo') : ''; }
+$('nPrev').addEventListener('click', e => { if (e.target.closest('[data-nrm]')) { vPhoto = null; renderVPrev(); } });
+wirePicker('n', async fs => {
+  if (!fs[0]) return;
+  try { vPhoto = await compress(fs[0]); renderVPrev(); } catch (e) { toast('Could not read that photo. Try a JPG or PNG.', true); }
+});
+$('nBtn').addEventListener('click', async () => {
+  if (!$('nName').value.trim()) return toast('Enter a vehicle name.', true);
+  const ok = await mutate('addVehicle', [{ name: $('nName').value, reg: $('nReg').value, fuel: $('nFuel').value, photo: vPhoto ? { mime: vPhoto.mime, data: vPhoto.data } : null }], 'Vehicle added.', $('nBtn'));
+  if (ok) { $('nName').value = ''; $('nReg').value = ''; vPhoto = null; renderVPrev(); if (D.vehicles.length === 1) go('add'); }
+});
+
+/* ---------- Vehicle gallery ---------- */
+let galVid = null, gNew = [];
+const GAL_MAX = 8;
+function openGallery(vid) { galVid = vid; gNew = []; $('gCap').value = ''; renderGallery(); go('gal'); }
+function renderGallery() {
+  const v = D.vehicles.find(x => x.id === galVid); if (!v) return;
+  $('gTitle').textContent = v.name + ' photos';
+  const items = D.gallery.filter(g => g.vehicleId === galVid).sort((a, b) => (b.date + b.added).localeCompare(a.date + a.added));
+  $('gGrid').innerHTML = items.length
+    ? items.map(g => ('' + '\x3Cbutton type="button" class="thumb" data-gid="' + (esc(g.id)) + '" aria-label="Open photo">\x3Cimg data-fid="' + (esc(g.fileId)) + '" alt="">' + (v.photo === g.fileId ? '\x3Cspan class="cover">Cover\x3C/span>' : '') + '\x3C/button>')).join('')
+    : ('' + '\x3Cdiv style="grid-column:1/-1">' + (emptyBox('image', 'No photos yet', 'Take one or choose from your phone below.')) + '\x3C/div>');
+  hydrate($('gGrid'));
+  $('gPrev').innerHTML = prevHtml(gNew, 'data-grm', 'New photo');
+  $('gUp').style.display = gNew.length ? 'flex' : 'none';
+}
+$('vList').addEventListener('click', e => { const b = e.target.closest('[data-gal]'); if (b) openGallery(b.dataset.gal); });
+$('gBack').addEventListener('click', () => go('veh'));
+$('gPrev').addEventListener('click', e => { const b = e.target.closest('[data-grm]'); if (b) { gNew.splice(+b.dataset.grm, 1); renderGallery(); } });
+$('gGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-gid]'); if (!b) return;
+  const g = D.gallery.find(x => x.id === b.dataset.gid); if (!g) return;
+  const v = D.vehicles.find(x => x.id === g.vehicleId), actions = [];
+  if (v && v.photo !== g.fileId) actions.push({ label: 'Set as cover', fn: async () => { if (await mutate('setVehicleCover', [v.id, g.fileId], 'Cover photo updated.')) closeLightbox(); } });
+  actions.push({ label: 'Delete', bad: true, fn: async () => { if (confirm('Delete this photo?') && await mutate('deleteGalleryPhoto', [g.id], 'Photo deleted.')) closeLightbox(); } });
+  openLightbox({ fileId: g.fileId, title: [fmtDate(g.date), g.caption].filter(Boolean).join(' · '), actions });
+});
+wirePicker('g', async fs => {
+  for (const f of fs) {
+    if (gNew.length >= GAL_MAX) { toast('Up to ' + GAL_MAX + ' photos at a time.', true); break; }
+    try { gNew.push(await compress(f)); } catch (e) { toast('Could not read ' + f.name + '.', true); }
+  }
+  renderGallery();
+});
+$('gUp').addEventListener('click', async () => {
+  const ok = await mutate('addVehiclePhotos', [galVid, $('gCap').value, gNew.map(p => ({ mime: p.mime, data: p.data }))], 'Photos added.', $('gUp'));
+  if (ok) { gNew = []; $('gCap').value = ''; renderGallery(); }
+});
+
+/* ---------- Render all ---------- */
+function renderAll() {
+  ['fVeh', 'rVeh'].forEach(i => vehOptions($(i), false));
+  ['hVeh', 'dVeh'].forEach(i => vehOptions($(i), true));
+  catOptions($('fCat'), false); catOptions($('hCat'), true);
+  $('rType').innerHTML = D.reminderTypes.map(t => ('' + '\x3Coption>' + (esc(t)) + '\x3C/option>')).join('');
+  $('noVeh').style.display = D.vehicles.length ? 'none' : 'block';
+  const t = today(), m = D.expenses.filter(e => e.date.slice(0, 7) === t.slice(0, 7)).reduce((s, e) => s + Number(e.amount), 0);
+  $('sub').textContent = D.expenses.length ? 'This month · ' + inr(m) : 'Fuel, service and documents in one place';
+  [updateLitre, renderHistory, renderDash, renderRem, renderVeh, renderGallery, renderTrips, updateTripTick].forEach(safe);
+}
+
+initPay(); setNow(); renderVPrev(); renderPreviews(); autoLocate();
+if (!(window.google && google.script && google.script.run)) {
+  window.showFatal('This page is not connected to your Google Sheet. Open the web app link from Deploy > Manage deployments in Apps Script, not a preview of the file.');
+} else {
+  call('getData').then(d => { setData(d); renderAll(); })
+    .catch(e => window.showFatal('Could not load your data: ' + errText(e)));
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* the app still works online */ }); });
+}
+(function () {
+  var h = location.hash.replace('#', '');
+  if (/^(add|trips|hist|dash|rem|veh)$/.test(h)) {
+    window.addEventListener('load', function () { setTimeout(function () { if (window.go) window.go(h); }, 400); });
+  }
+})();
+</script>
+</body>
+</html>
